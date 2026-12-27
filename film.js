@@ -65,7 +65,7 @@ const Film = (() => {
 
   function speel(f, klaar) {
     const $ = id => document.getElementById(id), smal = innerWidth < 600, { l, totaal } = tijdlijn(f), noten = partituur();
-    let ctx = null, muziek = null, t = 0, start = 0, volgende = 0, nu = null, voorbij = false, sprong = 0;
+    let tikken = 0, ctx = null, muziek = null, t = 0, start = 0, volgende = 0, nu = null, voorbij = false, sprong = 0;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); muziek = maakMuziek(ctx); start = ctx.currentTime + .1; } catch { ctx = null; }
 
     const stop = () => {
@@ -99,10 +99,13 @@ const Film = (() => {
       const s = l.findLast(x => t >= x.van) || l[0], f2 = (t - s.van) / s.d, p = t - s.van, rest = s.d - p;
       if (s !== nu) toon(s);
       if (!s.thema) return { zwart: true };
+      // Handje komt aangevlogen (vanaf 1,1 s) en tikt twee keer op de beer
+      const TIK = [2.1, 3.2], hand = s.alleen && p > 1.1 ? { f: Math.min(1, (p - 1.1) / .8), druk: TIK.some(x => p >= x && p < x + .25) } : null;
+      if (!s.alleen) tikken = 0; else if (p >= TIK[tikken]) { tikken++; Wereld.aai(); }
       const [u1, u2] = s.uur || UUR[s.thema], deel = s.slot ? (f2 + s.slot - 1) / 2 : s.snel ? .5 : f2;
       // eerste helft van het slot loopt zonder overgang door in de tweede
       const open = s.snel || s.slot === 2 ? 1 : Math.min(1, p / .5), dicht = s.snel || s.slot === 1 ? 1 : Math.min(1, rest / (s.slot ? 1.2 : .45));
-      return { thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen };
+      return { thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen, hand };
     });
     return { stop, naar: x => { sprong += x - t; t = x; volgende = noten.findIndex(n => n.t >= x); if (volgende < 0) volgende = noten.length; }, totaal };
   }

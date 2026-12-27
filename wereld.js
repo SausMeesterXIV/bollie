@@ -157,6 +157,7 @@ const Wereld = (() => {
     const f = (t * .4) % 1; hart(x + 9 + Math.round(Math.sin(f * 6) * 2), y - 26 - Math.round(f * 14), f < .8 ? '#ff4d6d' : '#ff9fb0'); });
   }
   const BEER = ['.ooo......ooo.', 'obbboooooobbbo', 'obllbbbbbbllbo', '.obbbbbbbbbbo.', 'obbbbkbbbbkbbo', 'obbbbkbbbbkbbo', 'obbbbblkklbbbo', 'obbpbllllllbpo', 'obbbbllllllbbo', '.obbbbbbbbbbo.', '..oobbbbbboo..', '.obbblllbbbbo.', '.obbblllbbbbo.', '.obbbbbbbbbbo.'];
+  const HAND = ['..kk......', '.kwwk.....', '.kwwk.....', '.kwwkkk...', '.kwwkwwkk.', 'kkwwkwwkwk', 'kwkwwwwwwk', 'kwwwwwwwwk', '.kwwwwwwgk', '..kwwwwgk.', '..kwwwwgk.', '..kkkkkkk.'];
   const POTEN = [['.obbo....obbo.', '.oooo....oooo.'], ['..obbo..obbo..', '..oooo..oooo..']];
   const BP = { o: '#4f2d16', b: '#b0703c', l: '#e6b981', k: '#22120a', p: '#f08a8a' };
   const EGEL = ['...dDdDd....', '..DdDdDdD...', '.dDdDdDdDll.', '.DdDdDdDlkl.', '.dDdDdDdlllk', '..o..o..o...'];
@@ -402,7 +403,7 @@ const Wereld = (() => {
       if (beer.stil > 0) beer.stil -= dt;
       else { beer.x += beer.r * dt * 9; if (beer.x > W - 22) beer.r = -1; if (beer.x < 6) beer.r = 1; beer.x = Math.max(4, Math.min(W - 18, beer.x)); if (Math.random() < dt * .12) beer.stil = 1.5 + Math.random() * 2; if (Math.random() < dt * .04) beer.r *= -1; }
     }
-    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = klok - beer.sprong, hoog = film?.hop && s >= .6 ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
+    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = klok - beer.sprong, hoog = film?.hop && !film.alleen && s >= .6 ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
     const x = Math.round(beer.x), y = H - 21 - hoog;
     r(x + 1, H - 5, 12, 1, 'rgba(0,0,0,.25)');
     c.save(); c.translate(x + (beer.r < 0 ? 14 : 0), y + stap); c.scale(beer.r, 1);
@@ -410,11 +411,11 @@ const Wereld = (() => {
     c.restore();
     beer.hartjes = beer.hartjes.filter(h => klok - h.t < 1.6);
     for (const h of beer.hartjes) if (klok >= h.t) hart(x + h.x + Math.sin((klok - h.t) * 5 + h.f) * 3, y - 6 - (klok - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
-    // Na een klik geeft hij een kus
-    if (beer.hartjes.length) {
-      const zin = 'Mwah! X', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
-      r(bx, by + 1, b, 11, '#2a1230'); r(bx + 1, by, b - 2, 13, '#2a1230'); r(bx + 1, by + 1, b - 2, 11, '#fff'); r(x + 5, by + 12, 5, 2, '#2a1230'); r(x + 6, by + 11, 3, 2, '#fff'); r(x + 7, by + 13, 1, 1, '#fff'); r(x + 6, by + 14, 3, 1, '#2a1230');
-      schrijf(zin, bx + Math.round(b / 2), by + 1, '#e0304a');
+    // In de film doet een handje het voor
+    if (film?.hand) {
+      const q = 1 - (1 - film.hand.f) ** 3, hx = x + 7 + (1 - q) * 55, hy = H - 13 - (1 - q) * 34 + (film.hand.druk ? 2 : 0);
+      sprite(HAND, { k: '#2a1230', w: '#fff', g: '#d5cfe6' }, Math.round(hx) - 3, Math.round(hy));
+      if (film.hand.druk) for (const [i, j] of [[-6, -1], [-4, -4], [5, -4], [7, -1]]) r(hx + i, hy + j, 2, 1, '#ffe46b');
     }
     knop.style.transform = `translate(${(x - cam - 2) * S}px, ${(y - 5) * S + (parseInt(doek.style.top) || 0)}px)`;
   }
@@ -472,13 +473,14 @@ const Wereld = (() => {
     if (regie) { film = regie(dt); if (!regie) return; }
     teken(dt);
   }
+  function aai() {
+    beer.sprong = klok; beer.stil = 1.2;
+    for (let i = 0; i < 4; i++) beer.hartjes.push({ x: [4, -5, 13, 4][i], t: klok + [0, .1, .2, .45][i], f: i });
+    if (rustig && !regie) teken(0);
+  }
   function start() {
     doek = document.getElementById('wereld'); knop = document.getElementById('beer');
-    knop.addEventListener('click', () => {
-      beer.sprong = klok; beer.stil = 1.2;
-      for (let i = 0; i < 4; i++) beer.hartjes.push({ x: [4, -5, 13, 4][i], t: klok + [0, .1, .2, .45][i], f: i });
-      if (rustig && !regie) teken(0);
-    });
+    knop.addEventListener('click', aai);
     beer.x = Math.round(innerWidth / 4 * .3); klok = 7;
     maat(); addEventListener('resize', maat);
     if (rustig) setInterval(() => teken(0), 60000); else requestAnimationFrame(lus);
@@ -528,5 +530,5 @@ const Wereld = (() => {
     c.restore(); c = vorig;
   }
 
-  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
+  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
 })();
