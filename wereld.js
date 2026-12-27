@@ -402,15 +402,21 @@ const Wereld = (() => {
       if (beer.stil > 0) beer.stil -= dt;
       else { beer.x += beer.r * dt * 9; if (beer.x > W - 22) beer.r = -1; if (beer.x < 6) beer.r = 1; beer.x = Math.max(4, Math.min(W - 18, beer.x)); if (Math.random() < dt * .12) beer.stil = 1.5 + Math.random() * 2; if (Math.random() < dt * .04) beer.r *= -1; }
     }
-    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = t - beer.sprong, hoog = film ? (film.hop ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : 0) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
+    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = klok - beer.sprong, hoog = film?.hop && s >= .6 ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
     const x = Math.round(beer.x), y = H - 21 - hoog;
     r(x + 1, H - 5, 12, 1, 'rgba(0,0,0,.25)');
     c.save(); c.translate(x + (beer.r < 0 ? 14 : 0), y + stap); c.scale(beer.r, 1);
     sprite(BEER, BP, 0, 0); HOED[T.hoed](); c.translate(0, -stap); sprite(POTEN[stap], BP, 0, 14);
     c.restore();
-    beer.hartjes = beer.hartjes.filter(h => t - h.t < 1.6);
-    for (const h of beer.hartjes) hart(h.x + Math.sin((t - h.t) * 5 + h.f) * 3, y - 6 - (t - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
-    knop.style.transform = `translate(${(x - 2) * S}px, ${(y - 5) * S}px)`;
+    beer.hartjes = beer.hartjes.filter(h => klok - h.t < 1.6);
+    for (const h of beer.hartjes) if (klok >= h.t) hart(x + h.x + Math.sin((klok - h.t) * 5 + h.f) * 3, y - 6 - (klok - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
+    // Tekstballon tot er één keer op de beer geklikt is; in de film altijd in de winter
+    if (!beer.hartjes.length && (film ? film.thema === 'winter' && film.f > .15 && film.f < .9 : !beer.geaaid && (rustig || klok % 9 > 3))) {
+      const zin = 'Klik op mij!', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
+      r(bx, by + 1, b, 11, '#2a1230'); r(bx + 1, by, b - 2, 13, '#2a1230'); r(bx + 1, by + 1, b - 2, 11, '#fff'); r(x + 5, by + 12, 5, 2, '#2a1230'); r(x + 6, by + 11, 3, 2, '#fff'); r(x + 7, by + 13, 1, 1, '#fff'); r(x + 6, by + 14, 3, 1, '#2a1230');
+      schrijf(zin, bx + Math.round(b / 2), by + 1, '#e0304a');
+    }
+    knop.style.transform = `translate(${(x - cam - 2) * S}px, ${(y - 5) * S + (parseInt(doek.style.top) || 0)}px)`;
   }
 
   /* ---------- Alles samen ---------- */
@@ -429,8 +435,8 @@ const Wereld = (() => {
     teken(0);
   }
   function teken(dt) {
-    if (film?.zwart) { doek.style.visibility = 'hidden'; return; }
-    doek.style.visibility = '';
+    if (film?.zwart) { doek.style.visibility = knop.style.visibility = 'hidden'; return; }
+    doek.style.visibility = knop.style.visibility = '';
     const t = film ? film.klok : klok, naam = film ? film.thema : kiesThema(), T = THEMA[naam], hoofd = doek.getContext('2d');
     if (film) { cam = Math.round((W - V) * film.f); doek.style.left = -cam * S + 'px'; }
     else if (naam !== huidig) { huidig = naam; document.documentElement.dataset.thema = naam; dispatchEvent(new CustomEvent('thema', { detail: naam })); }
@@ -470,10 +476,12 @@ const Wereld = (() => {
     doek = document.getElementById('wereld'); knop = document.getElementById('beer');
     knop.addEventListener('click', () => {
       beer.sprong = klok; beer.stil = 1.2;
-      for (let i = 0; i < 4; i++) beer.hartjes.push({ x: beer.x + 1 + i * 3, t: klok + i * .12, f: i });
-      if (rustig) { teken(0); }
+      if (!beer.geaaid) { beer.geaaid = true; try { localStorage.setItem('bollie-geaaid', '1'); } catch {} }
+      for (let i = 0; i < 4; i++) beer.hartjes.push({ x: [4, -5, 13, 4][i], t: klok + [0, .1, .2, .45][i], f: i });
+      if (rustig && !regie) teken(0);
     });
     beer.x = Math.round(innerWidth / 4 * .3); klok = 7;
+    try { beer.geaaid = localStorage.getItem('bollie-geaaid') === '1'; } catch {}
     maat(); addEventListener('resize', maat);
     if (rustig) setInterval(() => teken(0), 60000); else requestAnimationFrame(lus);
   }

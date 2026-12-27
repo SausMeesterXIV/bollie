@@ -51,7 +51,8 @@
   #terug { position: absolute; top: 16px; left: 18px; z-index: 6; height: 40px; padding: 0 12px; background: #33458a; cursor: pointer; }
   /* Film */
   html.film { background: #000; }
-  html.film main, html.film #beer { visibility: hidden; }
+  html.film main { visibility: hidden; }
+  html.film #beer { z-index: 5; }
   html.film body { overflow: hidden; }
   #film { position: fixed; inset: 0; z-index: 4; }
   #filmstart { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; padding: 1rem; background: rgba(8,8,28,.88); }
@@ -102,7 +103,7 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=5"></script>
+<script src="wereld.js?v=6"></script>
 <script src="film.js?v=1"></script>
 <script>
   const ITER = 600000; // zelfde getal als in publiceer.mjs
@@ -131,7 +132,7 @@
     if (!kast) return;
     const nu = new Date(), s = Wereld.samen(nu);
     const zin = {
-      winter: 'Brr, tijd om te knuffelen ⛄', lente: 'De lente is er, net als jij 🌸', zomer: 'Zonnetje voor mijn zonnetje ☀️', herfst: 'Dekentje, theetje, bollie 🍂',
+      winter: 'Brr, tijd om te knuffelen ⛄', lente: 'De lente is er, net als jij 🌸', zomer: 'Zonnetje voor mijn zonnetje ☀️', herfst: '100 kusjes, theetje, bollie 🍂',
       nieuwjaar: `Gelukkig ${nu.getFullYear() + (nu.getMonth() > 5 ? 1 : 0)}! 🎆`, valentijn: 'Wil jij mijn valentijn zijn? 💘', pasen: 'Zoek jij de eitjes? 🐣', halloween: 'Boe! Niet schrikken 👻',
       sinterklaas: 'Ben jij braaf geweest? 🎁', kerst: 'Zalig kerstfeest! 🎄', verjaardag: 'Hoera, gelukkige verjaardag! 🎂',
       jubileum: s ? `Al ${s.jaren} jaar samen! Dat zijn ${s.dagen} dagen ❤️` : ''
