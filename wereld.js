@@ -397,7 +397,7 @@ const Wereld = (() => {
   /* ---------- De bolliebeer ---------- */
   const beer = { x: 30, r: 1, sprong: -9, stil: 0, hartjes: [] };
   function tekenBeer(T, t, dt) {
-    if (film) { beer.r = 1; beer.stil = 0; beer.x = cam + V * (film.hop ? .3 : .42 + film.f * .22); }
+    if (film) { beer.r = 1; beer.stil = 0; beer.x = cam + V * (film.alleen ? .5 : film.hop ? .3 : .42 + film.f * .22) - (film.alleen ? 7 : 0); }
     else if (!rustig) {
       if (beer.stil > 0) beer.stil -= dt;
       else { beer.x += beer.r * dt * 9; if (beer.x > W - 22) beer.r = -1; if (beer.x < 6) beer.r = 1; beer.x = Math.max(4, Math.min(W - 18, beer.x)); if (Math.random() < dt * .12) beer.stil = 1.5 + Math.random() * 2; if (Math.random() < dt * .04) beer.r *= -1; }
@@ -410,10 +410,9 @@ const Wereld = (() => {
     c.restore();
     beer.hartjes = beer.hartjes.filter(h => klok - h.t < 1.6);
     for (const h of beer.hartjes) if (klok >= h.t) hart(x + h.x + Math.sin((klok - h.t) * 5 + h.f) * 3, y - 6 - (klok - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
-    // Tekstballon: na een klik een kus, anders een uitnodiging (minder vaak zodra ze het kent)
-    const kus = beer.hartjes.length > 0;
-    if (kus || (film ? film.thema === 'winter' && film.f > .12 && film.f < .92 : rustig || (beer.geaaid ? klok % 20 > 15 : klok % 9 > 2))) {
-      const zin = kus ? 'Mwah! X' : 'Klik voor een kus!', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
+    // Na een klik geeft hij een kus
+    if (beer.hartjes.length) {
+      const zin = 'Mwah! X', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
       r(bx, by + 1, b, 11, '#2a1230'); r(bx + 1, by, b - 2, 13, '#2a1230'); r(bx + 1, by + 1, b - 2, 11, '#fff'); r(x + 5, by + 12, 5, 2, '#2a1230'); r(x + 6, by + 11, 3, 2, '#fff'); r(x + 7, by + 13, 1, 1, '#fff'); r(x + 6, by + 14, 3, 1, '#2a1230');
       schrijf(zin, bx + Math.round(b / 2), by + 1, '#e0304a');
     }
@@ -444,7 +443,7 @@ const Wereld = (() => {
     c = hoofd; const donker = lucht(T, naam, t);
     c = laag.getContext('2d'); c.clearRect(0, 0, W, H); licht = [];
     T.teken(t);
-    if (film && !['nieuwjaar', 'valentijn', 'verjaardag', 'jubileum', 'kerst'].includes(naam)) koppel(Math.round(cam + V * (.42 + film.f * .22)) - 32, H - 5, t * 2.4);
+    if (film && !film.alleen && !['nieuwjaar', 'valentijn', 'verjaardag', 'jubileum', 'kerst'].includes(naam)) koppel(Math.round(cam + V * (.42 + film.f * .22)) - 32, H - 5, t * 2.4);
     // 's Nachts wordt het landschap donkerder, maar lampjes blijven branden
     if (donker > 0) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(14,16,62,${donker * (T.nacht ? .22 : .5)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     for (const l of licht) typeof l === 'function' ? l() : r(...l);
@@ -477,12 +476,10 @@ const Wereld = (() => {
     doek = document.getElementById('wereld'); knop = document.getElementById('beer');
     knop.addEventListener('click', () => {
       beer.sprong = klok; beer.stil = 1.2;
-      if (!beer.geaaid) { beer.geaaid = true; try { localStorage.setItem('bollie-geaaid', '1'); } catch {} }
       for (let i = 0; i < 4; i++) beer.hartjes.push({ x: [4, -5, 13, 4][i], t: klok + [0, .1, .2, .45][i], f: i });
       if (rustig && !regie) teken(0);
     });
     beer.x = Math.round(innerWidth / 4 * .3); klok = 7;
-    try { beer.geaaid = localStorage.getItem('bollie-geaaid') === '1'; } catch {}
     maat(); addEventListener('resize', maat);
     if (rustig) setInterval(() => teken(0), 60000); else requestAnimationFrame(lus);
   }

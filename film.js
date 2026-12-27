@@ -7,10 +7,10 @@ const Film = (() => {
   /* ---------- Muziek: zelfgemaakte chiptune ---------- */
   const noot = { C: 48, D: 50, F: 53, G: 55, A: 57, Bb: 58, B: 59 };
   const akkoord = n => { const m = n.endsWith('m'), g = noot[m ? n.slice(0, -1) : n]; return [g, g + (m ? 3 : 4), g + 7, g + 12, g + (m ? 15 : 16)]; };
-  const LOOP = 'C F G | C G | Am F | F C | C G | Am F | D A | Bm G | D A | Dm Bb | F C | F G | C Am | G | C F G C'.split(/[ |]+/);
+  const LOOP = 'C F G | C G | Am F | F C | C G | Am F | D A | Bm G | D A | Dm Bb | F C | F G | C Am | F G | G | C F G C'.split(/[ |]+/);
   const MELODIE = [[2, , 3, 2, 1, , 2, ,], [3, , 2, 1, 0, , 1, 2], [0, 1, 2, 3, , 3, 2, ,], [4, , 3, , 2, , , ,]];
   // sfeer per maat: hoeveel instrumenten spelen er mee
-  const sfeer = m => m < 3 ? 'intro' : m < 5 ? 'vol' : m < 7 ? 'klok' : m < 9 ? 'zacht' : m < 19 ? 'vol' : m < 21 ? 'spook' : m < 23 ? 'zacht' : m < 27 ? 'bel' : m === 27 ? 'opbouw' : m < 31 ? 'vol' : 'slot';
+  const sfeer = m => m < 3 ? 'intro' : m < 5 ? 'vol' : m < 7 ? 'klok' : m < 9 ? 'zacht' : m < 19 ? 'vol' : m < 21 ? 'spook' : m < 23 ? 'zacht' : m < 27 ? 'bel' : m < 29 ? 'zacht' : m === 29 ? 'opbouw' : m < 33 ? 'vol' : 'slot';
   function partituur() {
     const e = [], zet = (t, soort, n, d, v) => e.push({ t, soort, n, d, v });
     LOOP.forEach((naam, m) => {
@@ -55,6 +55,8 @@ const Film = (() => {
     const erbij = (d, x) => { l.push({ van: t, d, ...x }); t += d; };
     f.intro.forEach(([klein, groot, zin]) => erbij(MAAT, { klein, groot, zin }));
     f.scenes.forEach(([thema, klein, zin], i) => erbij(MAAT * 2, { thema, klein, zin, soort: i % 2 ? 'blokjes' : 'iris' }));
+    // De beer alleen, klikbaar voor een kus
+    erbij(MAAT * 2, { thema: 'lente', groot: f.kus[0], zin: f.kus[1], soort: 'iris', alleen: true, uur: [18.7, 20.2] });
     ['lente', 'zomer', 'herfst', 'pasen', 'verjaardag', 'kerst'].forEach(thema => erbij(MAAT / 6, { thema, snel: true }));
     erbij(MAAT * 2, { thema: 'nieuwjaar', groot: f.slot[0], zin: f.slot[1], soort: 'iris', slot: 1 });
     erbij(MAAT * 2, { thema: 'nieuwjaar', groot: f.slot[2], zin: f.slot[3], soort: 'iris', slot: 2 });
@@ -85,7 +87,7 @@ const Film = (() => {
       nu = s;
       const kaart = !s.thema, el = $('filmtekst');
       el.className = kaart ? 'kaart' : ''; el.replaceChildren();
-      for (const [zin, px, kleur] of [[s.klein, smal ? 3 : 4, '#ffe46b'], [s.groot, kaart || s.slot ? (smal ? 4 : 7) : 4, '#fff'], [s.zin, smal ? 2 : 4, '#fff']]) {
+      for (const [zin, px, kleur] of [[s.klein, smal ? 3 : 4, '#ffe46b'], [s.groot, kaart || s.slot || s.alleen ? (smal ? 4 : 7) : 4, '#fff'], [s.zin, smal ? 2 : 4, '#fff']]) {
         if (!zin) continue;
         const p = document.createElement('p'); Wereld.tekst(p, zin, { px: zin === s.groot && zin.length > 14 ? (smal ? 3 : 5) : px, kleur }); el.append(p);
       }
@@ -97,10 +99,10 @@ const Film = (() => {
       const s = l.findLast(x => t >= x.van) || l[0], f2 = (t - s.van) / s.d, p = t - s.van, rest = s.d - p;
       if (s !== nu) toon(s);
       if (!s.thema) return { zwart: true };
-      const [u1, u2] = UUR[s.thema], deel = s.slot ? (f2 + s.slot - 1) / 2 : s.snel ? .5 : f2;
+      const [u1, u2] = s.uur || UUR[s.thema], deel = s.slot ? (f2 + s.slot - 1) / 2 : s.snel ? .5 : f2;
       // eerste helft van het slot loopt zonder overgang door in de tweede
       const open = s.snel || s.slot === 2 ? 1 : Math.min(1, p / .5), dicht = s.snel || s.slot === 1 ? 1 : Math.min(1, rest / (s.slot ? 1.2 : .45));
-      return { thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot };
+      return { thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen };
     });
     return { stop, naar: x => { sprong += x - t; t = x; volgende = noten.findIndex(n => n.t >= x); if (volgende < 0) volgende = noten.length; }, totaal };
   }
