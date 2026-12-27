@@ -354,6 +354,7 @@ const Wereld = (() => {
   }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), meng = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
   function tijd() {
+    if (film) return { u: film.uur, op: 7, on: 19.5, licht: Math.max(0, Math.min(1, (film.uur - 7) / 1.4 + .5, (19.5 - film.uur) / 1.4 + .5)) };
     const n = new Date(), u = zoek.has('uur') ? +zoek.get('uur') : n.getHours() + n.getMinutes() / 60, { op, on } = zon(n);
     const stap = v => Math.max(0, Math.min(1, v / 1.4 + .5));
     return { u, op, on, licht: Math.min(stap(u - op), stap(on - u)) };
@@ -396,11 +397,12 @@ const Wereld = (() => {
   /* ---------- De bolliebeer ---------- */
   const beer = { x: 30, r: 1, sprong: -9, stil: 0, hartjes: [] };
   function tekenBeer(T, t, dt) {
-    if (!rustig) {
+    if (film) { beer.r = 1; beer.stil = 0; beer.x = cam + V * (film.hop ? .3 : .42 + film.f * .22); }
+    else if (!rustig) {
       if (beer.stil > 0) beer.stil -= dt;
       else { beer.x += beer.r * dt * 9; if (beer.x > W - 22) beer.r = -1; if (beer.x < 6) beer.r = 1; beer.x = Math.max(4, Math.min(W - 18, beer.x)); if (Math.random() < dt * .12) beer.stil = 1.5 + Math.random() * 2; if (Math.random() < dt * .04) beer.r *= -1; }
     }
-    const loopt = beer.stil <= 0 && !rustig, s = t - beer.sprong, hoog = s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * 5) % 2 : 0;
+    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = t - beer.sprong, hoog = film ? (film.hop ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : 0) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
     const x = Math.round(beer.x), y = H - 21 - hoog;
     r(x + 1, H - 5, 12, 1, 'rgba(0,0,0,.25)');
     c.save(); c.translate(x + (beer.r < 0 ? 14 : 0), y + stap); c.scale(beer.r, 1);
@@ -412,10 +414,14 @@ const Wereld = (() => {
   }
 
   /* ---------- Alles samen ---------- */
-  let doek, laag, knop, licht = [], pauze = false, laatste = 0, klok = 0, huidig = '';
+  let film = null, regie = null, cam = 0, V = 0, doek, laag, knop, licht = [], pauze = false, laatste = 0, klok = 0, huidig = '';
   function maat() {
     S = Math.max(2, Math.round(Math.min(innerHeight / 190, innerWidth / 125)));
-    W = Math.ceil(innerWidth / S); H = Math.ceil(innerHeight / S); G = H - Math.max(34, Math.min(46, Math.round(H * .2)));
+    // In de film is de wereld breder dan het scherm, zodat de camera kan meelopen, en komen er zwarte balken
+    const balk = regie ? Math.round(innerHeight / S * .1) : 0;
+    V = Math.ceil(innerWidth / S); W = regie ? Math.round(V * (V < 190 ? 1.75 : 1.3)) : V; H = Math.ceil(innerHeight / S) - balk * 2; cam = 0;
+    doek.style.top = balk * S + 'px'; doek.style.left = '0'; document.documentElement.style.setProperty('--balk', balk * S + 'px');
+    G = H - Math.max(34, Math.min(46, Math.round(H * .2)));
     doek.width = W; doek.height = H; doek.style.width = W * S + 'px'; doek.style.height = H * S + 'px';
     laag = maak(W, H); knop.style.width = 18 * S + 'px'; knop.style.height = 22 * S + 'px';
     document.documentElement.style.setProperty('--grond', (H - G) * S + 'px');
@@ -423,21 +429,42 @@ const Wereld = (() => {
     teken(0);
   }
   function teken(dt) {
-    const t = klok, naam = kiesThema(), T = THEMA[naam], hoofd = doek.getContext('2d');
-    if (naam !== huidig) { huidig = naam; document.documentElement.dataset.thema = naam; dispatchEvent(new CustomEvent('thema', { detail: naam })); }
+    if (film?.zwart) { doek.style.visibility = 'hidden'; return; }
+    doek.style.visibility = '';
+    const t = film ? film.klok : klok, naam = film ? film.thema : kiesThema(), T = THEMA[naam], hoofd = doek.getContext('2d');
+    if (film) { cam = Math.round((W - V) * film.f); doek.style.left = -cam * S + 'px'; }
+    else if (naam !== huidig) { huidig = naam; document.documentElement.dataset.thema = naam; dispatchEvent(new CustomEvent('thema', { detail: naam })); }
     c = hoofd; const donker = lucht(T, naam, t);
     c = laag.getContext('2d'); c.clearRect(0, 0, W, H); licht = [];
     T.teken(t);
+    if (film && !['nieuwjaar', 'valentijn', 'verjaardag', 'jubileum', 'kerst'].includes(naam)) koppel(Math.round(cam + V * (.42 + film.f * .22)) - 32, H - 5, t * 2.4);
     // 's Nachts wordt het landschap donkerder, maar lampjes blijven branden
     if (donker > 0) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(14,16,62,${donker * (T.nacht ? .22 : .5)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     for (const l of licht) typeof l === 'function' ? l() : r(...l);
     c = hoofd; c.drawImage(laag, 0, 0);
-    val(T.val, t); tekenBeer(T, t, dt);
+    val(T.val, t); tekenBeer(T, t, dt); if (film) overgang();
+  }
+  // Beeld gaat open en dicht: als een cirkel rond de beer, of in blokjes
+  function overgang() {
+    const z = film.zicht; if (z >= 1) return;
+    if (film.soort === 'blokjes') { for (let y = 0, i = 0; y < H; y += 8) for (let x = 0; x < V + 8; x += 8) if (rnd(++i) >= z) r(cam + x, y, 8, 8, '#000'); return; }
+    const mx = beer.x + 7, my = H - 14, s = z * z * Math.hypot(V, H);
+    for (let y = 0; y < H; y++) { const d = s * s - (y - my) ** 2, w = d > 0 ? Math.round(Math.sqrt(d)) : 0; if (!w) { r(cam, y, V + 1, 1, '#000'); continue; } r(cam, y, Math.max(0, Math.round(mx - w - cam)), 1, '#000'); r(mx + w, y, V + 80, 1, '#000'); }
+  }
+  // regisseur(dt) geeft per beeldje door wat er te zien is; null stopt de film
+  function speelFilm(regisseur) {
+    const liep = !rustig || regie; regie = regisseur; film = regisseur ? { zwart: true } : null;
+    document.documentElement.classList.toggle('film', !!regisseur);
+    beer.sprong = -9; beer.hartjes = []; if (!regisseur) { beer.x = V * .3; huidig = ''; }
+    maat(); if (regisseur && !liep) requestAnimationFrame(lus);
   }
   function lus(nu) {
+    if (rustig && !regie) return;
     requestAnimationFrame(lus);
     if (pauze || nu - laatste < 80) return; // ongeveer 12 beeldjes per seconde, zoals vroeger
-    const dt = Math.min(.2, (nu - laatste) / 1000); laatste = nu; klok += dt; teken(dt);
+    const dt = Math.min(.2, (nu - laatste) / 1000); laatste = nu; klok += dt;
+    if (regie) { film = regie(dt); if (!regie) return; }
+    teken(dt);
   }
   function start() {
     doek = document.getElementById('wereld'); knop = document.getElementById('beer');
@@ -495,5 +522,5 @@ const Wereld = (() => {
     c.restore(); c = vorig;
   }
 
-  return { zon, kiesThema, teken, start, tekst, pakje, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
+  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
 })();
