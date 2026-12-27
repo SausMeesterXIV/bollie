@@ -190,8 +190,17 @@
   });
   $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; toonDeur(); });
 
+  // Max. 5 foute pogingen per uur, per toestel
+  const MAX = 5, UUR = 3600000;
+  const missers = () => (bewaar.get('missers') || '').split(',').map(Number).filter(t => t && Date.now() - t < UUR);
+  const wachttijd = () => {
+    const m = missers();
+    return m.length < MAX ? '' : `Te veel pogingen. Probeer het over ${Math.max(1, Math.ceil((m[m.length - MAX] + UUR - Date.now()) / 60000))} min. opnieuw. 🔒`;
+  };
+
   $('slot').addEventListener('submit', async e => {
     e.preventDefault();
+    if (wachttijd()) return toonDeur(wachttijd());
     $('openBtn').disabled = true;
     $('melding').textContent = 'Even kijken...';
     $('slot').classList.remove('schud');
@@ -200,10 +209,13 @@
       const raw = await leidAf($('woord').value, bestand.slice(0, 16));
       await ontgrendel(raw, bestand);
       bewaar.set('sleutel', b64.naar(raw));
+      bewaar.del('missers');
       $('woord').value = '';
     } catch (err) {
       const fout = err.name === 'OperationError';
-      toonDeur(fout ? 'Nee hoor, dat is het niet. Nog eens proberen? 🤪' : err.leeg ? 'Hier komt binnenkort iets leuks. Nog even geduld! 🎁' : 'Oei, geen verbinding. Probeer het straks nog eens. 🙈');
+      if (fout) bewaar.set('missers', [...missers(), Date.now()].join(','));
+      const over = MAX - missers().length;
+      toonDeur(fout ? wachttijd() || `Nee hoor, dat is het niet. Nog ${over} ${over === 1 ? 'poging' : 'pogingen'}. 🤪` : err.leeg ? 'Hier komt binnenkort iets leuks. Nog even geduld! 🎁' : 'Oei, geen verbinding. Probeer het straks nog eens. 🙈');
       if (fout) $('slot').classList.add('schud');
     }
     $('openBtn').disabled = false;
