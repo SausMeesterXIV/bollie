@@ -86,11 +86,12 @@
   <p id="tekst"></p>
   <p id="sfeer"></p>
   <div id="kast"></div>
+  <button class="btn" id="filmknop" data-px="Bekijk de film" hidden></button>
 </main>
 
 <div id="film" hidden>
   <div id="filmstart">
-    <h2 data-px="Er is een film voor jou 🎬"></h2>
+    <h2 data-px="Er is een film voor jou"></h2>
     <button class="btn" id="filmspeel" data-px="Start de film"></button>
     <p data-px="Zet je geluid aan"></p>
     <button class="link" id="filmstraks" data-px="Straks"></button>
@@ -207,18 +208,21 @@
     filmStart();
   }
 
-  // De trailer speelt één keer per toestel. Met ?film achter het adres kan je hem altijd bekijken.
+  // De trailer komt één keer vanzelf op per toestel; daarna via de knop op de hoofdpagina (of ?film).
   function filmStart() {
     const f = kast.film;
+    const klaar = () => { filmGezien = true; $('film').hidden = true; };
+    const speel = () => {
+      $('film').hidden = $('filmknoppen').hidden = false; $('filmstart').hidden = true; $('filmtekst').replaceChildren();
+      window.filmNu = Film.speel(f, () => { bewaar.set('film', f.id); klaar(); });
+    };
+    $('filmknop').hidden = !f;
+    $('filmknop').onclick = speel;
     if (!f || location.hash || filmGezien || (bewaar.get('film') === f.id && !new URLSearchParams(location.search).has('film'))) return;
     $('film').hidden = $('filmstart').hidden = false; $('filmknoppen').hidden = true; $('filmtekst').replaceChildren();
     $('filmspeel').focus({ focusVisible: false });
-    const klaar = () => { filmGezien = true; $('film').hidden = true; };
     $('filmstraks').onclick = klaar;
-    $('filmspeel').onclick = () => {
-      $('filmstart').hidden = true; $('filmknoppen').hidden = false;
-      window.filmNu = Film.speel(f, () => { bewaar.set('film', f.id); klaar(); });
-    };
+    $('filmspeel').onclick = speel;
   }
 
   function sluit() {
