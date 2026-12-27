@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b1a3a">
+<title>Voor jou ❤️</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root { --font-title: "Segoe Print", "Comic Sans MS", "Chalkboard SE", cursive; --font-text: "Segoe UI", system-ui, sans-serif; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { background: #0b1a3a; }
+  body { font-family: var(--font-text); color: #fff; min-height: 100vh; min-height: 100dvh; background: linear-gradient(#0b1a3a, #1d3b6e); }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 3px solid #ffd54a; outline-offset: 4px; }
+  main { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem 1rem; }
+  h1 { font-family: var(--font-title); font-size: clamp(2rem, 8vw, 3.8rem); line-height: 1.3; text-shadow: 0 0 10px gold, 0 0 20px gold; margin-bottom: .8rem; }
+  p { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.5; }
+
+  #slot { width: min(420px, 100%); margin-top: 1.8rem; display: grid; gap: 1rem; }
+  #woord { width: 100%; padding: .9rem 1.4rem; font-size: 1.15rem; text-align: center; border-radius: 50px; border: 2px solid #ffd54a; background: #fff8e7; color: #4a3b2a; }
+  .btn { justify-self: center; background: #c0392b; color: #fff; border: 0; padding: .9rem 2rem; font-size: 1.15rem; border-radius: 50px; cursor: pointer; transition: background .3s, transform .3s; }
+  .btn:hover { background: #e74c3c; transform: scale(1.05); }
+  .btn:disabled { opacity: .7; cursor: wait; }
+  #melding { min-height: 1.6em; color: #ffe7a3; font-size: 1.05rem; }
+  .schud { animation: schud .4s; }
+  @keyframes schud { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); } }
+
+  /* Kast: elke kaart draagt een stuk plank, zodat de plank per rij doorloopt */
+  #kast { display: flex; flex-wrap: wrap; justify-content: center; margin: 2.2rem 0 2.5rem; row-gap: 2rem; max-width: 1000px; }
+  .pak { position: relative; width: clamp(150px, 42vw, 230px); background: none; border: 0; color: inherit; cursor: pointer; display: flex; flex-direction: column; }
+  .pak svg { display: block; width: 74%; margin: 0 auto -3px; overflow: visible; transition: transform .3s; transform-origin: 50% 100%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+  .pak:hover svg { transform: scale(1.06) rotate(-1.5deg); }
+  .deksel { transition: transform .5s ease; transform-box: fill-box; transform-origin: 100% 100%; }
+  .pak.open .deksel { transform: translate(10px, -26px) rotate(16deg); }
+  .plank { height: 14px; background: linear-gradient(#c98a4b, #7a4520); border-top: 3px solid #f3f8ff; box-shadow: 0 8px 12px rgba(0,0,0,.3); }
+  .pak b { font-family: var(--font-title); font-size: clamp(1rem, 3.6vw, 1.25rem); margin: .9rem .4rem .1rem; color: #ffe7a3; }
+  .pak small { font-size: .9rem; opacity: .85; }
+  .nieuw { position: absolute; top: -9%; right: 0; z-index: 1; background: #ffd23f; color: #5a2b00; font-weight: 600; font-size: .85rem; padding: .25rem .7rem; border-radius: 50px; rotate: 8deg; }
+  .link { background: none; border: 0; color: #cfdcf5; font-size: .95rem; padding: .7rem 1rem; cursor: pointer; text-decoration: underline; }
+
+  #venster { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 5; background: #0b1a3a; }
+  #venster iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #terug { position: absolute; top: 14px; left: 14px; z-index: 6; height: 44px; padding: 0 1.1rem; border: 0; border-radius: 50px; background: rgba(20,35,75,.75); color: #fff; cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<canvas id="lucht" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="goud" x2="1" y2="1"><stop stop-color="#fff4ad"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98506"/></linearGradient>
+  <linearGradient id="k0" x2="1" y2="1"><stop stop-color="#ff6b7d"/><stop offset=".45" stop-color="#e31c38"/><stop offset="1" stop-color="#8c081c"/></linearGradient>
+  <linearGradient id="k1" x2="1" y2="1"><stop stop-color="#ffd3e2"/><stop offset=".5" stop-color="#ff6f9f"/><stop offset="1" stop-color="#bd2459"/></linearGradient>
+  <linearGradient id="k2" x2="1" y2="1"><stop stop-color="#7fd08c"/><stop offset=".5" stop-color="#29823c"/><stop offset="1" stop-color="#13481f"/></linearGradient>
+  <linearGradient id="k3" x2="1" y2="1"><stop stop-color="#c9b6ff"/><stop offset=".5" stop-color="#7f5fd0"/><stop offset="1" stop-color="#40277f"/></linearGradient>
+</defs></svg>
+
+<main id="deur" hidden>
+  <h1>Psst... 🎁</h1>
+  <p>Wat is ons geheime woord?</p>
+  <form id="slot">
+    <input id="woord" type="password" aria-label="Geheim woord" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
+    <button class="btn" id="openBtn">Open ❤️</button>
+    <div id="melding" role="status"></div>
+  </form>
+</main>
+
+<main id="thuis" hidden>
+  <h1 id="titel"></h1>
+  <p id="tekst"></p>
+  <div id="kast"></div>
+  <button class="link" id="opslot">Terug op slot doen 🔒</button>
+</main>
+
+<div id="venster" hidden><button id="terug">← Terug</button></div>
+
+<script>
+  const ITER = 600000; // zelfde getal als in publiceer.mjs
+  const $ = id => document.getElementById(id);
+  const rustig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bewaar = {
+    get: k => { try { return localStorage.getItem('bollie-' + k); } catch { return null; } },
+    set: (k, v) => { try { localStorage.setItem('bollie-' + k, v); } catch {} },
+    del: k => { try { localStorage.removeItem('bollie-' + k); } catch {} }
+  };
+  const b64 = { uit: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), naar: b => btoa(String.fromCharCode(...new Uint8Array(b))) };
+  let key = null, kast = null, viaKlik = false, beurt = 0;
+
+  async function haal(naam) {
+    const r = await fetch(`data/${naam}.bin`, { cache: 'no-cache' });
+    if (!r.ok) throw Object.assign(new Error('ophalen'), { leeg: r.status === 404 });
+    return new Uint8Array(await r.arrayBuffer());
+  }
+  const importeer = raw => crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const lees = async (k, b) => new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, k, b.slice(12)));
+
+  async function leidAf(woord, salt) {
+    const w = new TextEncoder().encode(woord.normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' '));
+    const basis = await crypto.subtle.importKey('raw', w, 'PBKDF2', false, ['deriveBits']);
+    return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: ITER }, basis, 256);
+  }
+
+  async function ontgrendel(raw, bestand) {
+    const k = await importeer(raw);
+    kast = JSON.parse(await lees(k, bestand.slice(16)));
+    key = k;
+    toonKast();
+  }
+
+  function toonDeur(melding = '') {
+    $('deur').hidden = false; $('thuis').hidden = true;
+    $('melding').textContent = melding;
+  }
+
+  function toonKast() {
+    $('deur').hidden = true; $('thuis').hidden = false;
+    $('titel').textContent = kast.titel;
+    $('tekst').textContent = kast.tekst;
+    const gezien = (bewaar.get('gezien') || '').split(',');
+    $('kast').replaceChildren(...kast.items.map((item, i) => {
+      const kleur = (kast.items.length - 1 - i) % 4; // vaste kleur, ook als er nieuwe bijkomen
+      const b = document.createElement('button');
+      b.className = 'pak';
+      b.innerHTML = `<svg viewBox="0 0 160 150" aria-hidden="true">
+        <rect x="18" y="62" width="124" height="88" rx="4" fill="url(#k${kleur})"/><rect x="70" y="62" width="20" height="88" fill="url(#goud)"/>
+        <rect x="18" y="62" width="124" height="9" opacity=".2"/><path d="M28,82V138" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
+        <circle cx="80" cy="108" r="25" fill="#fff8e7" stroke="url(#goud)" stroke-width="3"/><text x="80" y="118" font-size="28" text-anchor="middle"></text>
+        <g class="deksel"><path d="M80,38C52,2 22,20 44,36Q58,42 80,38C108,2 138,20 116,36Q102,42 80,38Z" fill="none" stroke="url(#goud)" stroke-width="8" stroke-linejoin="round"/>
+        <rect x="10" y="38" width="140" height="27" rx="4" fill="url(#k${kleur})"/><rect x="10" y="38" width="140" height="8" rx="4" fill="#fff" opacity=".22"/><rect x="69" y="38" width="22" height="27" fill="url(#goud)"/><circle cx="80" cy="38" r="8" fill="url(#goud)"/></g>
+      </svg><span class="plank"></span><b></b><small></small>`;
+      b.querySelector('text').textContent = item.icoon;
+      b.querySelector('b').textContent = item.titel;
+      b.querySelector('small').textContent = new Date(item.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+      if (!gezien.includes(item.id)) {
+        const n = document.createElement('span');
+        n.className = 'nieuw'; n.textContent = 'Nieuw ✨';
+        b.append(n);
+      }
+      b.addEventListener('click', () => {
+        b.classList.add('open');
+        setTimeout(() => { viaKlik = true; location.hash = item.id; }, rustig ? 0 : 550);
+      });
+      return b;
+    }));
+    route();
+  }
+
+  function sluit() {
+    $('venster').hidden = true;
+    $('venster').querySelector('iframe')?.remove();
+    document.body.style.overflow = '';
+    document.querySelectorAll('.pak.open').forEach(p => p.classList.remove('open'));
+  }
+
+  async function route() {
+    const mijn = ++beurt;
+    const item = kast?.items.find(i => i.id === location.hash.slice(1));
+    if (!item) return sluit();
+    try {
+      const html = await lees(key, await haal(item.id));
+      if (mijn !== beurt) return;
+      sluit();
+      const f = document.createElement('iframe');
+      f.title = item.titel;
+      f.allow = 'autoplay; fullscreen';
+      f.srcdoc = html;
+      $('venster').append(f);
+      $('venster').hidden = false;
+      document.body.style.overflow = 'hidden';
+      f.focus();
+      const gezien = new Set((bewaar.get('gezien') || '').split(',').filter(Boolean)).add(item.id);
+      bewaar.set('gezien', [...gezien].join(','));
+      [...$('kast').children][kast.items.indexOf(item)].querySelector('.nieuw')?.remove();
+    } catch {
+      if (mijn !== beurt) return;
+      sluit();
+      history.replaceState(null, '', location.pathname);
+      $('tekst').textContent = 'Oei, dat pakje ging niet open. Probeer het nog eens? 🙈';
+    }
+  }
+
+  addEventListener('hashchange', route);
+  $('terug').addEventListener('click', () => {
+    if (viaKlik) { viaKlik = false; history.back(); }
+    else { history.replaceState(null, '', location.pathname); route(); }
+  });
+  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; toonDeur(); });
+
+  $('slot').addEventListener('submit', async e => {
+    e.preventDefault();
+    $('openBtn').disabled = true;
+    $('melding').textContent = 'Even kijken...';
+    $('slot').classList.remove('schud');
+    try {
+      const bestand = await haal('kast');
+      const raw = await leidAf($('woord').value, bestand.slice(0, 16));
+      await ontgrendel(raw, bestand);
+      bewaar.set('sleutel', b64.naar(raw));
+      $('woord').value = '';
+    } catch (err) {
+      const fout = err.name === 'OperationError';
+      toonDeur(fout ? 'Nee hoor, dat is het niet. Nog eens proberen? 🤪' : err.leeg ? 'Hier komt binnenkort iets leuks. Nog even geduld! 🎁' : 'Oei, geen verbinding. Probeer het straks nog eens. 🙈');
+      if (fout) $('slot').classList.add('schud');
+    }
+    $('openBtn').disabled = false;
+  });
+
+  (async () => {
+    const s = bewaar.get('sleutel');
+    if (!s) return toonDeur();
+    try { await ontgrendel(b64.uit(s), await haal('kast')); }
+    catch (e) { toonDeur(e.name === 'OperationError' ? 'Er is een nieuw geheim woord. Weet jij het? 😏' : 'Oei, geen verbinding. Probeer het straks nog eens. 🙈'); }
+  })();
+
+  // Lucht: sneeuw in de winter, de rest van het jaar fonkelende sterren
+  (() => {
+    const c = $('lucht'), x = c.getContext('2d'), winter = [11, 0, 1].includes(new Date().getMonth());
+    let p = [];
+    const maat = () => {
+      c.width = innerWidth; c.height = innerHeight;
+      p = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * (winter ? 3 : 1.4) + (winter ? 1 : .5), v: Math.random() + .5, o: Math.random() * .5 + .3 }));
+      if (rustig) teken(0);
+    };
+    const teken = t => {
+      if ($('venster').hidden) {
+        x.clearRect(0, 0, c.width, c.height);
+        for (const f of p) {
+          if (winter) { f.y += f.v; f.x += Math.sin(f.y * .01) * .2; if (f.y > c.height) { f.y = -10; f.x = Math.random() * c.width; } }
+          x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7);
+          x.fillStyle = `rgba(255,255,255,${winter ? f.o : f.o * (1 + Math.sin(t / 700 * f.v + f.x)) / 1.2})`;
+          x.fill();
+        }
+      }
+      if (!rustig) requestAnimationFrame(teken);
+    };
+    addEventListener('resize', maat);
+    maat();
+    if (!rustig) requestAnimationFrame(teken);
+  })();
+</script>
+</body>
+</html>
