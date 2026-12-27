@@ -288,7 +288,6 @@ const Wereld = (() => {
         r(x + 19, y - 21, 5, 4, '#6bc8ff'); r(x + 21, y - 21, 1, 4, '#fff'); r(x + 24, y - 23, 5, 6, '#ff7fae'); r(x + 26, y - 23, 1, 6, '#ffd23f'); r(x + 41, y - 21, 5, 4, '#3fa85a'); r(x + 43, y - 21, 1, 4, '#fff');
         r(x - 2, y - 9, 66, 2, '#ffd23f'); r(x, y - 7, 62, 6, '#b3202c'); r(x + 2, y - 1, 58, 3, '#7a1420'); r(x + 4, y + 2, 54, 1, '#dfeaff'); r(x + 60, y - 11, 5, 3, '#ffd23f');
         for (let i = 0; i < 7; i++) r(x + 4 + i * 5, y - 5, 2, 2, '#ffe9a0'); schrijf('SINT', x + 49, y - 9, '#fff');
-        r(x + 3, y - 27, 1, 18, '#c9a27a'); const g = Math.floor(t * 3) % 2; for (const [i, k] of ['#15151a', '#ffd90f', '#ef2b3a'].entries()) r(x + 4 + i * 4, y - 27 + (i === 1 ? g : 0), 4, 8, k); // Belgische vlag
       });
       grond('#a3a7b5', '#767b8f', '#5f6478'); lantaarn(W * .06, G + 10); lantaarn(W * .94, G + 10);
     } },
