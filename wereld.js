@@ -123,6 +123,29 @@ const Wereld = (() => {
   }
   function lantaarn(x, y) { r(x, y - 26, 2, 26, '#2f2a3d'); r(x - 2, y - 1, 6, 1, '#2f2a3d'); r(x - 2, y - 32, 6, 6, '#2f2a3d'); licht.push([x - 1, y - 31, 4, 4, '#ffe9a0']); }
 
+  function kerstboom(x, y, s, t) {
+    den(x, y, s, false, ['#1f8a45', '#146a34']);
+    for (const [h, b, d] of [[1.7, .5, 2], [1, .8, 3], [.38, 1.1, 3]]) {
+      for (let i = -b * s; i <= b * s; i += 1) r(x + i, y - s * h + Math.round(Math.cos(i / (b * s) * Math.PI / 2) * d), 1, 1, '#ffd23f');
+      for (let i = 0, n = Math.round(b * s / 2.2); i < n; i++) { const q = -b * s * .8 + i * (b * s * 1.6 / Math.max(1, n - 1)); if ((Math.floor(t * 2) + i) % 4) licht.push([x + q, y - s * h + 4 - i % 2 * 2, 2, 2, ['#ff4d5f', '#ffe46b', '#6bc8ff', '#ff9fd0'][i % 4]]); }
+    }
+    const sy = y - 5 - Math.round(s * 2.44); licht.push([x - 3, sy, 7, 1, '#ffe46b'], [x, sy - 3, 1, 7, '#ffe46b'], [x - 1, sy - 1, 3, 3, '#fff3a8']);
+    for (const [d, k, l] of [[-19, '#d8232f', '#ffd23f'], [-10, '#3a8fe0', '#fff'], [6, '#6b4fd0', '#ff9fc0'], [15, '#ffd23f', '#d8232f']]) licht.push(() => { r(x + d, y - 4, 8, 7, k); r(x + d + 3, y - 4, 2, 7, l); r(x + d + 2, y - 6, 4, 2, l); });
+  }
+  function kersthuis(x, y, t, stijl) {
+    huis(x, y, t, { sneeuw: true, ...stijl });
+    for (let j = 1; j < 11; j += 2) for (const k of [x + 7 - j, x + 18 + j]) if ((Math.floor(t * 2) + j) % 3) licht.push([k, y - 26 + j, 1, 2, ['#ff4d5f', '#ffe46b', '#6be08a', '#6bc8ff'][(j >> 1) % 4]]);
+    licht.push(() => { r(x + 11, y - 8, 4, 4, '#2f9f4a'); r(x + 12, y - 7, 2, 2, '#5a3018'); r(x + 12, y - 5, 2, 1, '#ff4d5f'); });
+  }
+  function kerstkraam(x, y, t) {
+    r(x + 1, y - 22, 2, 22, '#6b4226'); r(x + 33, y - 22, 2, 22, '#6b4226'); r(x + 3, y - 17, 30, 10, '#4a2c1c');
+    for (let i = 0; i < 9; i++) { r(x + i * 4, y - 24, 4, 6, i % 2 ? '#fff' : '#d8232f'); r(x + i * 4 + 1, y - 18, 2, 1, i % 2 ? '#fff' : '#d8232f'); }
+    r(x - 1, y - 26, 38, 2, '#f4faff'); r(x, y - 7, 36, 7, '#9a6238'); r(x, y - 7, 36, 1, '#c98a55'); r(x + 12, y - 7, 1, 7, '#7a4a28'); r(x + 24, y - 7, 1, 7, '#7a4a28');
+    licht.push([x + 17, y - 16, 2, 2, '#ffe9a0'], [x + 6, y - 16, 2, 2, '#ffe9a0'], [x + 28, y - 16, 2, 2, '#ffe9a0']);
+    licht.push(() => { for (let i = 0; i < 3; i++) { r(x + 4 + i * 5, y - 10, 3, 3, '#d8232f'); r(x + 4 + i * 5, y - 10, 3, 1, '#fff'); const f = (t * .6 + i / 3) % 1; r(x + 5 + i * 5 + Math.round(Math.sin(f * 6)), y - 11 - f * 5, 1, 1, `rgba(255,255,255,${1 - f})`); } r(x + 22, y - 9, 4, 2, '#c98a4a'); r(x + 28, y - 10, 3, 3, '#c98a4a'); r(x + 29, y - 9, 1, 1, '#fff'); });
+  }
+  const zuurstok = (x, y) => { for (let j = 0; j < 9; j++) r(x, y - j, 2, 1, j % 4 < 2 ? '#e0304a' : '#fff'); r(x + 1, y - 10, 4, 2, '#fff'); r(x + 2, y - 10, 1, 2, '#e0304a'); r(x + 4, y - 9, 2, 3, '#e0304a'); };
+
   /* ---------- Figuurtjes ---------- */
   const LANG = ['...HHHHHH...', '..HHHhhHHH..', '.HHhHHHHhHH.', '.HHSSSSSSHH.', '.HHSkSSkSHH.', '.HHSkSSkSHH.', '.HHrSSSSrHH.', '.HHSSmmSSHH.', '.HhHSSSSHhH.', '.HHTTTTTTHH.', '.HHTTTTTTHH.', '.THTTTTTTHT.', '.TTTTTTTTTT.', '.S.TTTTTT.S.', '...PPPPPP...', '..PPPPPPPP..', '..PPPppPPP..', '..PPPppPPP..', '..PPP..PPP..', '..ZZZ..ZZZ..'];
   const KORT = ['....hhhHH...', '...hhhhHHH..', '..HHhhhHHH..', '..HHHHHHHH..', '..HSSSSSSH..', '..SSkSSkSS..', '..SSkSSkSS..', '..SrSSSSrS..', '...SSmmSS...', '....SSSS....', '..TTTWWTTT..', '.TTTTtTTTTT.', '.TTTTtTTTTT.', '.TTTTtTTTTT.', '.S.TTtTTT.S.', '...PPPPPP...', '...PPPPPP...', '...PPPPPP...', '...PP..PP...', '...PP..PP...', '..ZZZ..ZZZ..'];
@@ -139,6 +162,18 @@ const Wereld = (() => {
   const EGEL = ['...dDdDd....', '..DdDdDdD...', '.dDdDdDdDll.', '.DdDdDdDlkl.', '.dDdDdDdlllk', '..o..o..o...'];
   const HAAS = ['.....ww.ww', '.....wp.wp', '.....wp.wp', '.....wwww.', '.....wkwk.', '..wwwwwpw.', '.wwwwwwww.', 'wwwwwwww..', '.www..ww..'];
   const KRAB = ['r.......r', 'rr.k.k.rr', '.rrrrrrr.', '.rrrrrrr.', 'r.r.r.r.r'];
+
+  const PAARD = ['..........r...........', '.........rYr..........', '.........rYr..........', '........rYYYr.........', '.........rYr..........', '.........YYY..........', '.........ssk..........', '........BBss..........', '........BBBB.....ww...', '.......rrBBr....wwww..', '......rrrBrrr..mwwkww.', '......rrrrrssr.mwwwwww', '.....rrrrrrr..mmwwwggw', '.....rrrrrrr..mwww....', 'm...wrrrrrrwwwwwww....', 'mm.wwrrrrrwwwwwww.....', 'm.mwwrrrrwwwwwwww.....', 'm..wwwrrrwwwwwwww.....', '...wwwwwwwwwwwwg......', '...wwwgggggggwww......'];
+  const HOEVEN = [['...ww.ww....ww.ww.....', '...ww.ww....ww.ww.....', '...gg.gg....gg.gg.....'], ['....www......www......', '...ww.ww....ww.ww.....', '..gg...gg..gg...gg....']];
+  const PAARDPAL = { r: '#d8232f', Y: '#ffd23f', s: '#f2c4a0', k: '#22140f', B: '#ffffff', w: '#f6f7fc', g: '#b9bfd2', m: '#cfd4e4' };
+  function sintTePaard(x, y, t) {
+    const f = Math.floor(t * 5) % 2; y -= f;
+    sprite(PAARD, PAARDPAL, x, y - 23); sprite(HOEVEN[f], PAARDPAL, x, y - 3);
+    r(x + 13, y - 23, 1, 17, '#ffd23f'); r(x + 13, y - 25, 3, 1, '#ffd23f'); r(x + 16, y - 24, 1, 2, '#ffd23f'); r(x + 14, y - 22, 2, 1, '#ffd23f');
+  }
+  // Pietje met roetvegen, baret en pluim
+  const PIET = ['.....f', '.ccccf', 'cccccc', '.hsssh', '.hkskv', '.svsss', '.wwww.', 'cccccc', 'sccccs', '.cccc.'];
+  const pietje = (x, y, k, pluim, t) => { const h = Math.floor(t * 4) % 2; sprite(PIET, { f: pluim, c: k, h: '#4a2c18', s: '#f2c4a0', k: '#22140f', v: '#8d7466', w: '#fff' }, x, y - 10); r(x + (h ? 6 : 5), y - (h ? 6 : 4), 1, 2, '#f2c4a0'); };
 
   const HOED = {
     sjaal: () => { r(2, 9, 10, 2, '#d8344a'); r(3, 9, 2, 1, '#fff'); r(8, 9, 2, 1, '#fff'); r(9, 11, 2, 4, '#d8344a'); r(9, 14, 2, 1, '#fff'); },
@@ -233,18 +268,41 @@ const Wereld = (() => {
       const gx = W * .48 + Math.sin(t * .4) * W * .16, gy = G - 13 + Math.sin(t * 1.7) * 3; licht.push(() => { disk(gx, gy, 5, '#f4f0ff'); r(gx - 5, gy, 11, 9, '#f4f0ff'); for (let i = 0; i < 3; i++) r(gx - 5 + i * 4 + Math.floor(t * 4) % 2, gy + 9, 2, 1, '#f4f0ff'); r(gx - 2, gy - 1, 1, 2, '#2b1a40'); r(gx + 2, gy - 1, 1, 2, '#2b1a40'); r(gx - 3, gy + 2, 1, 1, '#ffa8bd'); r(gx + 3, gy + 2, 1, 1, '#ffa8bd'); r(gx, gy + 2, 1, 1, '#2b1a40'); });
     } },
     sinterklaas: { hoed: 'mijter', val: 'pepernoten', nacht: true, maan: 9, teken(t) {
-      for (let i = 0, x = -4; x < W; i++) { const w = 17 + Math.floor(rnd(i + 3) * 6), h = 20 + Math.floor(rnd(i + 8) * 10), k = ['#8f3f35', '#5f4a6b', '#a86a3a', '#3f5a72'][i % 4]; r(x, G - 12 - h, w, h, k); for (let j = 0; j < 4; j++) { const a = 2 + j * 2; r(x + a, G - 12 - h - 8 + (3 - (3 - j)) * -2 + 6, w - a * 2, 2, k); } r(x + w - 5, G - 24 - h, 3, 8, '#4a2f35'); r(x + w - 6, G - 25 - h, 5, 1, '#e6eefb'); for (let a = 3; a < w - 4; a += 6) for (let b = 4; b < h - 4; b += 8) raam(x + a, G - 12 - h + b); x += w; }
+      const nok = []; // midden en hoogte van elk dak, daar loopt het paard over
+      for (let i = 0, x = -4; x < W + 24; i++) {
+        const w = 17 + Math.floor(rnd(i + 3) * 6), h = 20 + Math.floor(rnd(i + 8) * 8), y = G - 12 - h, k = ['#8f3f35', '#5f4a6b', '#a86a3a', '#3f5a72'][i % 4];
+        r(x + w - 6, y - 10, 3, 9, '#4a2f35'); r(x + w - 7, y - 11, 5, 1, '#e6eefb'); // schouw staat tot in het dak
+        r(x, y, w, h, k); for (let j = 0; j < 4; j++) r(x + 2 + j * 2, y - 2 - j * 2, w - 4 - j * 4, 2, k);
+        for (let a = 3; a < w - 4; a += 6) for (let b = 4; b < h - 4; b += 8) raam(x + a, y + b);
+        nok.push([x + w / 2, y - 8]); x += w;
+      }
+      const px = Math.round((t * 6 + W * .1) % (W + 50) - 25), m = px + 10, n = Math.max(1, nok.findIndex(q => q[0] >= m)), [ax, ay] = nok[n - 1], [bx, by] = nok[n], f = Math.max(0, Math.min(1, (m - ax) / (bx - ax)));
+      const py = Math.round(ay + (by - ay) * f - Math.sin(f * Math.PI) * 3); licht.push(() => sintTePaard(px, py, t));
       r(0, G - 12, W, 14, '#24508a'); for (let i = 0; i < W / 10; i++) r((i * 10 + Math.sin(t + i) * 3 + W) % W, G - 9 + i % 4 * 3, 5, 1, '#4f7fc0');
-      const x = (t * 6) % (W + 80) - 55, y = G - 6 + Math.round(Math.sin(t * 1.5)); r(x, y - 6, 48, 7, '#8a2f2a'); r(x + 3, y + 1, 42, 3, '#5f1f1f'); r(x - 2, y - 8, 52, 2, '#f4e6cf'); r(x + 10, y - 15, 22, 7, '#f4e6cf'); for (let i = 0; i < 4; i++) licht.push([x + 12 + i * 5, y - 13, 3, 3, '#ffd76b']); r(x + 17, y - 26, 7, 11, '#2b2b3b'); r(x + 17, y - 23, 7, 3, '#ffd23f'); r(x + 44, y - 22, 1, 14, '#5a3820'); r(x + 45, y - 22, 7, 2, '#d8232f'); r(x + 45, y - 20, 7, 2, '#fff'); r(x + 45, y - 18, 7, 2, '#3a5fc0');
-      for (let i = 0; i < 5; i++) { const f = (t * .3 + i / 5) % 1; disk(x + 20 - f * 22, y - 29 - f * 14, 1 + Math.floor(f * 3), `rgba(225,225,240,${.8 * (1 - f)})`); }
-      grond('#a3a7b5', '#767b8f', '#5f6478'); lantaarn(W * .14, G + 10); lantaarn(W * .86, G + 10);
+      const x = Math.round((t * 5 + W * .55) % (W + 90) - 68), y = G - 4 + Math.round(Math.sin(t * 1.5));
+      licht.push(() => {
+        for (let i = 0; i < 5; i++) { const q = (t * .3 + i / 5) % 1; disk(x + 35 - q * 22, y - 33 - q * 12, 1 + Math.floor(q * 3), `rgba(225,225,240,${.7 * (1 - q)})`); }
+        pietje(x + 10, y - 8, '#7a3fc0', '#ffd23f', t); pietje(x + 51, y - 8, '#1f8f5a', '#ff5f6f', t + .4);
+        r(x + 17, y - 16, 29, 8, '#fff3dc'); r(x + 16, y - 17, 31, 1, '#ffd23f'); for (let i = 0; i < 4; i++) { r(x + 19 + i * 7, y - 14, 4, 4, '#7a2430'); r(x + 20 + i * 7, y - 13, 2, 2, '#ffd76b'); }
+        r(x + 31, y - 30, 8, 13, '#d8232f'); r(x + 31, y - 30, 8, 2, '#22222e'); r(x + 34, y - 27, 2, 8, '#ffd23f'); r(x + 32, y - 25, 6, 2, '#ffd23f'); // schouw met gouden kruis
+        r(x + 19, y - 21, 5, 4, '#6bc8ff'); r(x + 21, y - 21, 1, 4, '#fff'); r(x + 24, y - 23, 5, 6, '#ff7fae'); r(x + 26, y - 23, 1, 6, '#ffd23f'); r(x + 41, y - 21, 5, 4, '#3fa85a'); r(x + 43, y - 21, 1, 4, '#fff');
+        r(x - 2, y - 9, 66, 2, '#ffd23f'); r(x, y - 7, 62, 6, '#b3202c'); r(x + 2, y - 1, 58, 3, '#7a1420'); r(x + 4, y + 2, 54, 1, '#dfeaff'); r(x + 60, y - 11, 5, 3, '#ffd23f');
+        for (let i = 0; i < 7; i++) r(x + 4 + i * 5, y - 5, 2, 2, '#ffe9a0'); schrijf('SINT', x + 49, y - 9, '#fff');
+        r(x + 3, y - 27, 1, 18, '#c9a27a'); const g = Math.floor(t * 3) % 2; for (const [i, k] of ['#15151a', '#ffd90f', '#ef2b3a'].entries()) r(x + 4 + i * 4, y - 27 + (i === 1 ? g : 0), 4, 8, k); // Belgische vlag
+      });
+      grond('#a3a7b5', '#767b8f', '#5f6478'); lantaarn(W * .06, G + 10); lantaarn(W * .94, G + 10);
     } },
-    kerst: { hoed: 'kerst', val: 'sneeuw', dag: ['#7fb2dd', '#e4f1fb'], teken(t) {
-      winterbasis(t);
-      const x = Math.round(W * (breed() ? .27 : .25)), y = G + 8, s = breed() ? 19 : 14; den(x, y, s, false, ['#1f8a45', '#146a34']); lampjes(x - s * .5, y - s * 1.65, s, t, 3); lampjes(x - s * .75, y - s * .95, s * 1.5, t, 3); lampjes(x - s, y - s * .35, s * 2, t, 3);
-      const sy = y - 5 - Math.round(s * 2.44); licht.push([x - 2, sy, 5, 1, '#ffe46b'], [x, sy - 2, 1, 5, '#ffe46b'], [x - 1, sy - 1, 3, 3, '#fff3a8']);
-      for (const [d, k, l] of [[-15, '#d8232f', '#ffd23f'], [9, '#6b4fd0', '#ff9fc0'], [18, '#ffd23f', '#d8232f']]) { r(x + d, y - 5, 8, 7, k); r(x + d + 3, y - 5, 2, 7, l); r(x + d + 2, y - 7, 4, 2, l); }
-      const p = (t % 26) / 13; if (p < 1) licht.push(() => { const sx = p * (W + 100) - 90, zy = H * .12 + Math.sin(p * 7) * 6; for (let i = 0; i < 3; i++) { const q = sx + 30 + i * 15, z = zy + Math.sin(t * 6 + i) * 1.5; r(q, z, 8, 3, '#7a4f2f'); r(q + 7, z - 3, 3, 3, '#7a4f2f'); r(q + 7, z - 6, 1, 3, '#e6cfa0'); r(q + 10, z - 2, 1, 1, i === 2 ? '#ff3030' : '#222'); const l = Math.floor(t * 6 + i) % 2; r(q + l, z + 3, 1, 3, '#5a3820'); r(q + 6 + l, z + 3, 1, 3, '#5a3820'); r(q - 7, z + 1, 7, 1, '#e6cfa0'); } r(sx, zy, 20, 5, '#d8232f'); r(sx - 1, zy - 4, 3, 5, '#d8232f'); r(sx - 1, zy + 7, 24, 1, '#ffd23f'); r(sx + 3, zy - 7, 6, 7, '#8a5a34'); r(sx + 11, zy - 6, 5, 6, '#c21f2a'); r(sx + 11, zy - 9, 5, 3, '#f5cfae'); r(sx + 11, zy - 7, 5, 2, '#fff'); r(sx + 11, zy - 11, 4, 2, '#c21f2a'); });
+    kerst: { hoed: 'kerst', val: 'sneeuw', dag: ['#6f7fc8', '#ffdcc4'], teken(t) {
+      heuvels(G - 12, 8, .028, '#b9bfe6'); heuvels(G - 4, 5, .05, '#d9dcf4', 2); grond('#ffffff', '#eef0fb', '#cfd3ea');
+      const b = breed();
+      if (b) { kersthuis(W * .015, G + 1, t, { muur: '#3f7a5a', dak: '#2a5540' }); kersthuis(W * .7, G + 1, t, {}); kerstkraam(Math.round(W * .43), G + 9, t); }
+      kersthuis(W * (b ? .87 : .73), G + 2, t, { muur: '#c98a3a', dak: '#8a4a2a' });
+      kerstboom(Math.round(W * (b ? .22 : .2)), G + 9, b ? 24 : 15, t); koppel(Math.round(W * (b ? .585 : .45)), G + 12, t);
+      for (let i = 0; i < W / 26; i++) licht.push(() => zuurstok(Math.round(8 + i * 26), H - 3));
+      // Dennenslinger met lichtjes en strikken bovenaan
+      const boog = q => Math.round(Math.abs(Math.sin(q / W * Math.PI * (b ? 4 : 2))) * 8);
+      licht.push(() => { for (let q = 0; q < W; q++) { r(q, boog(q), 1, 3 + q % 2, q % 3 ? '#1f7a40' : '#2f9f55'); if (q % 7 === 3 && (Math.floor(t * 2) + (q - 3) / 7) % 4) r(q, boog(q) + 3, 2, 2, ['#ff4d5f', '#ffe46b', '#6bc8ff'][(q - 3) / 7 % 3]); } for (let i = 0; i <= (b ? 4 : 2); i++) { const q = Math.round(W / (b ? 4 : 2) * i); r(q - 5, 0, 4, 4, '#e0304a'); r(q + 1, 0, 4, 4, '#e0304a'); r(q - 1, 1, 2, 2, '#ffd23f'); r(q - 3, 4, 2, 4, '#c21f35'); r(q + 1, 4, 2, 4, '#c21f35'); } });
+      const p = (t % 19) / 13; if (p < 1) licht.push(() => { const sx = p * (W + 100) - 90, zy = H * .13 + Math.sin(p * 7) * 5; for (let i = 0; i < 3; i++) { const q = sx + 30 + i * 15, z = zy + Math.sin(t * 6 + i) * 1.5; r(q, z, 8, 3, '#7a4f2f'); r(q + 7, z - 3, 3, 3, '#7a4f2f'); r(q + 7, z - 6, 1, 3, '#e6cfa0'); r(q + 10, z - 2, 1, 1, i === 2 ? '#ff3030' : '#222'); const l = Math.floor(t * 6 + i) % 2; r(q + l, z + 3, 1, 3, '#5a3820'); r(q + 6 + l, z + 3, 1, 3, '#5a3820'); r(q - 7, z + 1, 7, 1, '#e6cfa0'); } r(sx, zy, 20, 5, '#d8232f'); r(sx - 1, zy - 4, 3, 5, '#d8232f'); r(sx - 1, zy + 7, 24, 1, '#ffd23f'); r(sx + 3, zy - 7, 6, 7, '#8a5a34'); r(sx + 11, zy - 6, 5, 6, '#c21f2a'); r(sx + 11, zy - 9, 5, 3, '#f5cfae'); r(sx + 11, zy - 7, 5, 2, '#fff'); r(sx + 11, zy - 11, 4, 2, '#c21f2a'); });
     } },
     verjaardag: { hoed: 'feest', val: 'confetti', dag: ['#6bbcf5', '#ffe9c9'], teken(t) {
       herfstbasis();
@@ -286,10 +344,18 @@ const Wereld = (() => {
   }
 
   /* ---------- Lucht ---------- */
-  const OP = [8.7, 7.9, 6.9, 6.8, 5.9, 5.5, 5.8, 6.5, 7.3, 8.1, 8, 8.6], ONDER = [17.1, 18, 18.8, 20.7, 21.4, 22, 21.9, 21.1, 20, 18.9, 16.9, 16.6];
+  // Echte zonsopgang en -ondergang van vandaag, berekend voor het midden van België
+  function zon(d) {
+    const g = Math.PI / 180, sin = x => Math.sin(x * g), cos = x => Math.cos(x * g), breedte = 50.85, lengte = 4.35;
+    const n = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - 10957 - lengte / 360, M = (357.5291 + .98560028 * n) % 360;
+    const L = M + 1.9148 * sin(M) + .02 * sin(2 * M) + .0003 * sin(3 * M) + 282.9372, top = n + .0053 * sin(M) - .0069 * sin(2 * L), hel = Math.asin(sin(L) * sin(23.44)) / g;
+    const boog = Math.acos((sin(-.833) - sin(breedte) * sin(hel)) / (cos(breedte) * cos(hel))) / g / 360;
+    const uur = x => { const q = new Date((x + 10957.5) * 864e5); return q.getHours() + q.getMinutes() / 60; };
+    return { op: uur(top - boog), on: uur(top + boog) };
+  }
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), meng = (a, b, f) => a.map((v, i) => v + (b[i] - v) * f);
   function tijd() {
-    const n = new Date(), u = zoek.has('uur') ? +zoek.get('uur') : n.getHours() + n.getMinutes() / 60, op = OP[n.getMonth()], on = ONDER[n.getMonth()];
+    const n = new Date(), u = zoek.has('uur') ? +zoek.get('uur') : n.getHours() + n.getMinutes() / 60, { op, on } = zon(n);
     const stap = v => Math.max(0, Math.min(1, v / 1.4 + .5));
     return { u, op, on, licht: Math.min(stap(u - op), stap(on - u)) };
   }
@@ -398,5 +464,5 @@ const Wereld = (() => {
     return [deksel, doos];
   }
 
-  return { kiesThema, teken, start, tekst, cadeau, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
+  return { zon, kiesThema, teken, start, tekst, cadeau, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
 })();
