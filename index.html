@@ -10,7 +10,8 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { background: #0b1030; }
+  html { background: #0b1030; scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; } /* anders schuift alles een beetje naar links */
   body { font-family: "Courier New", monospace; color: #fff; min-height: 100vh; min-height: 100dvh; }
   canvas { image-rendering: pixelated; }
   #wereld { position: fixed; top: 0; left: 0; }
@@ -43,7 +44,7 @@
   @keyframes hop { 50% { transform: translateY(-6px); } }
   .plank { align-self: stretch; height: 12px; background: linear-gradient(#e0a562 3px, #a8682f 3px 9px, #6b3d1a 9px); margin-bottom: 8px; }
   .naam { min-height: 28px; }
-  .nieuw { position: absolute; top: 6px; right: 0; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
+  .nieuw { position: absolute; top: 4px; left: 50%; translate: -50% 0; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
   @keyframes wip { 50% { transform: translateY(-4px); } }
 
   #venster { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 5; background: #0b1a3a; }
@@ -205,6 +206,7 @@
       pakjes.set(item.id, p); p.toon();
       return b;
     }));
+    verdeel();
     route();
     filmStart();
   }
@@ -262,6 +264,14 @@
       Wereld.tekst($('tekst'), 'Oei, dat pakje ging niet open. Probeer het nog eens? 🙈');
     }
   }
+
+  // Verdeel de pakjes netjes over de planken: 7 pakjes worden 4 + 3, niet 6 + 1
+  function verdeel() {
+    const n = pakjes.size; if (!n) return;
+    const kaart = Math.max(104, Math.min(132, innerWidth * .29)), max = Math.max(1, Math.floor(Math.min(innerWidth - 32, 1000) / kaart));
+    $('kast').style.maxWidth = Math.ceil(n / Math.ceil(n / max)) * kaart + 1 + 'px';
+  }
+  addEventListener('resize', verdeel);
 
   // Open pakjes gloeien en fonkelen zachtjes
   if (!rustig) setInterval(() => { if ($('venster').hidden && !document.hidden) for (const p of pakjes.values()) if (p.f === 1) p.teken(); }, 120);
