@@ -8,63 +8,63 @@
 <title>Voor jou ❤️</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <style>
-  :root { --font-title: "Segoe Print", "Comic Sans MS", "Chalkboard SE", cursive; --font-text: "Segoe UI", system-ui, sans-serif; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   [hidden] { display: none !important; }
-  html { background: #0b1a3a; }
-  body { font-family: var(--font-text); color: #fff; min-height: 100vh; min-height: 100dvh; background: linear-gradient(#0b1a3a, #1d3b6e); }
-  canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  button, input { font: inherit; }
-  :focus-visible { outline: 3px solid #ffd54a; outline-offset: 4px; }
-  main { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3rem 1rem; }
-  h1 { font-family: var(--font-title); font-size: clamp(2rem, 8vw, 3.8rem); line-height: 1.3; text-shadow: 0 0 10px gold, 0 0 20px gold; margin-bottom: .8rem; }
-  p { font-size: clamp(1rem, 3vw, 1.3rem); line-height: 1.5; }
+  html { background: #0b1030; }
+  body { font-family: "Courier New", monospace; color: #fff; min-height: 100vh; min-height: 100dvh; }
+  canvas { image-rendering: pixelated; }
+  #wereld { position: fixed; top: 0; left: 0; }
+  #beer { position: fixed; top: 0; left: 0; z-index: 3; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .px { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+  .px canvas { display: block; }
+  :focus-visible { outline: 4px solid #ffd23f; outline-offset: 4px; }
+  main { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 1rem calc(var(--grond, 150px) + 1rem); }
+  h1 { margin-bottom: .5rem; }
+  #sfeer { margin-top: .5rem; }
 
-  #slot { width: min(420px, 100%); margin-top: 1.8rem; display: grid; gap: 1rem; }
-  #woord { width: 100%; padding: .9rem 1.4rem; font-size: 1.15rem; text-align: center; border-radius: 50px; border: 2px solid #ffd54a; background: #fff8e7; color: #4a3b2a; }
-  .btn { justify-self: center; background: #c0392b; color: #fff; border: 0; padding: .9rem 2rem; font-size: 1.15rem; border-radius: 50px; cursor: pointer; transition: background .3s, transform .3s; }
-  .btn:hover { background: #e74c3c; transform: scale(1.05); }
+  /* Geblokte knoppen en vakjes: rand uit losse schaduwblokken */
+  .btn, #woord, #terug, .nieuw { border: 0; border-radius: 0; box-shadow: 0 -4px #2a1230, 0 4px #2a1230, -4px 0 #2a1230, 4px 0 #2a1230; }
+  #slot { width: min(380px, 100%); margin-top: 1.5rem; display: grid; gap: 1.3rem; padding: 0 4px; }
+  #woord { width: 100%; height: 52px; padding: 0 1rem; font: 700 1.3rem "Courier New", monospace; text-align: center; background: #fff8e7; color: #2a1230; }
+  .btn { justify-self: center; background: #e0304a; padding: 12px 24px; cursor: pointer; border-bottom: 4px solid #a3142f; }
+  .btn:hover { background: #f0506a; }
+  .btn:active { transform: translateY(4px); border-bottom-width: 0; margin-bottom: 4px; }
   .btn:disabled { opacity: .7; cursor: wait; }
-  #melding { min-height: 1.6em; color: #ffe7a3; font-size: 1.05rem; }
-  .schud { animation: schud .4s; }
-  @keyframes schud { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-5px); } }
+  #melding { min-height: 56px; }
+  .schud { animation: schud .4s steps(4); }
+  @keyframes schud { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
 
   /* Kast: elke kaart draagt een stuk plank, zodat de plank per rij doorloopt */
-  #kast { display: flex; flex-wrap: wrap; justify-content: center; margin: 2.2rem 0 2.5rem; row-gap: 2rem; max-width: 1000px; }
-  .pak { position: relative; width: clamp(150px, 42vw, 230px); background: none; border: 0; color: inherit; cursor: pointer; display: flex; flex-direction: column; }
-  .pak svg { display: block; width: 74%; margin: 0 auto -3px; overflow: visible; transition: transform .3s; transform-origin: 50% 100%; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
-  .pak:hover svg { transform: scale(1.06) rotate(-1.5deg); }
-  .deksel { transition: transform .5s ease; transform-box: fill-box; transform-origin: 100% 100%; }
-  .pak.open .deksel { transform: translate(10px, -26px) rotate(16deg); }
-  .plank { height: 14px; background: linear-gradient(#c98a4b, #7a4520); border-top: 3px solid #f3f8ff; box-shadow: 0 8px 12px rgba(0,0,0,.3); }
-  .pak b { font-family: var(--font-title); font-size: clamp(1rem, 3.6vw, 1.25rem); margin: .9rem .4rem .1rem; color: #ffe7a3; }
-  .pak small { font-size: .9rem; opacity: .85; }
-  .nieuw { position: absolute; top: -9%; right: 0; z-index: 1; background: #ffd23f; color: #5a2b00; font-weight: 600; font-size: .85rem; padding: .25rem .7rem; border-radius: 50px; rotate: 8deg; }
-  .link { background: none; border: 0; color: #cfdcf5; font-size: .95rem; padding: .7rem 1rem; cursor: pointer; text-decoration: underline; }
+  #kast { display: flex; flex-wrap: wrap; justify-content: center; margin: 2.2rem 0 1rem; row-gap: 2rem; max-width: 1000px; }
+  .pak { position: relative; width: clamp(150px, 44vw, 220px); background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .pak .doos, .pak .deksel { display: block; width: 128px; }
+  .pak .deksel { position: relative; z-index: 1; margin-bottom: -4px; transition: transform .45s steps(5); }
+  .pak:hover .deksel, .pak:focus-visible .deksel { transform: translateY(-4px); }
+  .pak.open .deksel { transform: translate(12px, -36px); }
+  .plank { align-self: stretch; height: 16px; background: linear-gradient(#e0a562 4px, #a8682f 4px 12px, #6b3d1a 12px); margin-bottom: 8px; }
+  .naam { min-height: 28px; }
+  .nieuw { position: absolute; top: -14px; right: 8px; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
+  @keyframes wip { 50% { transform: translateY(-4px); } }
+  .link { background: none; border: 0; padding: 10px; cursor: pointer; opacity: .85; }
+  .link:hover { opacity: 1; }
 
   #venster { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 5; background: #0b1a3a; }
   #venster iframe { width: 100%; height: 100%; border: 0; display: block; }
-  #terug { position: absolute; top: 14px; left: 14px; z-index: 6; height: 44px; padding: 0 1.1rem; border: 0; border-radius: 50px; background: rgba(20,35,75,.75); color: #fff; cursor: pointer; }
+  #terug { position: absolute; top: 16px; left: 18px; z-index: 6; height: 40px; padding: 0 12px; background: #33458a; cursor: pointer; }
   @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<canvas id="lucht" aria-hidden="true"></canvas>
-
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="goud" x2="1" y2="1"><stop stop-color="#fff4ad"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#c98506"/></linearGradient>
-  <linearGradient id="k0" x2="1" y2="1"><stop stop-color="#ff6b7d"/><stop offset=".45" stop-color="#e31c38"/><stop offset="1" stop-color="#8c081c"/></linearGradient>
-  <linearGradient id="k1" x2="1" y2="1"><stop stop-color="#ffd3e2"/><stop offset=".5" stop-color="#ff6f9f"/><stop offset="1" stop-color="#bd2459"/></linearGradient>
-  <linearGradient id="k2" x2="1" y2="1"><stop stop-color="#7fd08c"/><stop offset=".5" stop-color="#29823c"/><stop offset="1" stop-color="#13481f"/></linearGradient>
-  <linearGradient id="k3" x2="1" y2="1"><stop stop-color="#c9b6ff"/><stop offset=".5" stop-color="#7f5fd0"/><stop offset="1" stop-color="#40277f"/></linearGradient>
-</defs></svg>
+<canvas id="wereld" aria-hidden="true"></canvas>
+<button id="beer" aria-label="Aai de bolliebeer"></button>
 
 <main id="deur" hidden>
-  <h1>Psst... 🎁</h1>
-  <p>Wat is ons geheime woord?</p>
+  <h1 data-px="Psst... 🎁"></h1>
+  <p data-px="Wat is ons geheime woord?"></p>
   <form id="slot">
     <input id="woord" type="password" aria-label="Geheim woord" autocomplete="current-password" autocapitalize="off" spellcheck="false" required>
-    <button class="btn" id="openBtn">Open ❤️</button>
+    <button class="btn" id="openBtn" data-px="Open ❤️"></button>
     <div id="melding" role="status"></div>
   </form>
 </main>
@@ -72,12 +72,14 @@
 <main id="thuis" hidden>
   <h1 id="titel"></h1>
   <p id="tekst"></p>
+  <p id="sfeer"></p>
   <div id="kast"></div>
-  <button class="link" id="opslot">Terug op slot doen 🔒</button>
+  <button class="link" id="opslot" data-px="Terug op slot doen 🔒"></button>
 </main>
 
-<div id="venster" hidden><button id="terug">← Terug</button></div>
+<div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
+<script src="wereld.js?v=1"></script>
 <script>
   const ITER = 600000; // zelfde getal als in publiceer.mjs
   const $ = id => document.getElementById(id);
@@ -89,6 +91,24 @@
   };
   const b64 = { uit: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), naar: b => btoa(String.fromCharCode(...new Uint8Array(b))) };
   let key = null, kast = null, viaKlik = false, beurt = 0;
+
+  const groot = () => (innerWidth < 600 ? 3 : 5);
+  document.querySelectorAll('[data-px]').forEach(el => Wereld.tekst(el, el.dataset.px, { px: el.tagName === 'H1' ? groot() : 2 }));
+  const meld = zin => Wereld.tekst($('melding'), zin, { kleur: '#ffe46b' });
+
+  // Zinnetje dat bij het thema hoort
+  function toonSfeer() {
+    if (!kast) return;
+    const nu = new Date(), s = Wereld.samen(nu);
+    const zin = {
+      winter: 'Brr, tijd om te knuffelen ⛄', lente: 'De lente is er, net als jij 🌸', zomer: 'Zonnetje voor mijn zonnetje ☀️', herfst: 'Dekentje, theetje, bollie 🍂',
+      nieuwjaar: `Gelukkig ${nu.getFullYear() + (nu.getMonth() > 5 ? 1 : 0)}! 🎆`, valentijn: 'Wil jij mijn valentijn zijn? 💘', pasen: 'Zoek jij de eitjes? 🐣', halloween: 'Boe! Niet schrikken 👻',
+      sinterklaas: 'Ben jij braaf geweest? 🎁', kerst: 'Zalig kerstfeest! 🎄', verjaardag: 'Hoera, gelukkige verjaardag! 🎂',
+      jubileum: s ? `Al ${s.jaren} jaar samen! Dat zijn ${s.dagen} dagen ❤️` : ''
+    }[Wereld.thema()] || '';
+    Wereld.tekst($('sfeer'), zin, { kleur: '#ffe46b' });
+  }
+  addEventListener('thema', toonSfeer);
 
   async function haal(naam) {
     const r = await fetch(`data/${naam}.bin`, { cache: 'no-cache' });
@@ -113,31 +133,28 @@
 
   function toonDeur(melding = '') {
     $('deur').hidden = false; $('thuis').hidden = true;
-    $('melding').textContent = melding;
+    meld(melding);
   }
 
   function toonKast() {
     $('deur').hidden = true; $('thuis').hidden = false;
-    $('titel').textContent = kast.titel;
-    $('tekst').textContent = kast.tekst;
+    Wereld.zet({ ...kast.speciaal, poppetjes: kast.poppetjes });
+    Wereld.tekst($('titel'), kast.titel, { px: groot() });
+    Wereld.tekst($('tekst'), kast.tekst);
+    toonSfeer();
     const gezien = (bewaar.get('gezien') || '').split(',');
     $('kast').replaceChildren(...kast.items.map((item, i) => {
       const kleur = (kast.items.length - 1 - i) % 4; // vaste kleur, ook als er nieuwe bijkomen
       const b = document.createElement('button');
       b.className = 'pak';
-      b.innerHTML = `<svg viewBox="0 0 160 150" aria-hidden="true">
-        <rect x="18" y="62" width="124" height="88" rx="4" fill="url(#k${kleur})"/><rect x="70" y="62" width="20" height="88" fill="url(#goud)"/>
-        <rect x="18" y="62" width="124" height="9" opacity=".2"/><path d="M28,82V138" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".3"/>
-        <circle cx="80" cy="108" r="25" fill="#fff8e7" stroke="url(#goud)" stroke-width="3"/><text x="80" y="118" font-size="28" text-anchor="middle"></text>
-        <g class="deksel"><path d="M80,38C52,2 22,20 44,36Q58,42 80,38C108,2 138,20 116,36Q102,42 80,38Z" fill="none" stroke="url(#goud)" stroke-width="8" stroke-linejoin="round"/>
-        <rect x="10" y="38" width="140" height="27" rx="4" fill="url(#k${kleur})"/><rect x="10" y="38" width="140" height="8" rx="4" fill="#fff" opacity=".22"/><rect x="69" y="38" width="22" height="27" fill="url(#goud)"/><circle cx="80" cy="38" r="8" fill="url(#goud)"/></g>
-      </svg><span class="plank"></span><b></b><small></small>`;
-      b.querySelector('text').textContent = item.icoon;
-      b.querySelector('b').textContent = item.titel;
-      b.querySelector('small').textContent = new Date(item.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+      const plank = document.createElement('span'), naam = document.createElement('span'), datum = document.createElement('span');
+      plank.className = 'plank'; naam.className = 'naam';
+      Wereld.tekst(naam, item.titel, { kleur: '#ffe9a0' });
+      Wereld.tekst(datum, new Date(item.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }));
+      b.append(...Wereld.cadeau(kleur, item.icoon), plank, naam, datum);
       if (!gezien.includes(item.id)) {
         const n = document.createElement('span');
-        n.className = 'nieuw'; n.textContent = 'Nieuw ✨';
+        n.className = 'nieuw'; Wereld.tekst(n, 'Nieuw!', { kleur: '#2a1230', rand: '' });
         b.append(n);
       }
       b.addEventListener('click', () => {
@@ -150,6 +167,7 @@
   }
 
   function sluit() {
+    Wereld.pauzeer(false);
     $('venster').hidden = true;
     $('venster').querySelector('iframe')?.remove();
     document.body.style.overflow = '';
@@ -170,6 +188,7 @@
       f.srcdoc = html;
       $('venster').append(f);
       $('venster').hidden = false;
+      Wereld.pauzeer(true);
       document.body.style.overflow = 'hidden';
       f.focus();
       const gezien = new Set((bewaar.get('gezien') || '').split(',').filter(Boolean)).add(item.id);
@@ -178,17 +197,17 @@
     } catch {
       if (mijn !== beurt) return;
       sluit();
-      history.replaceState(null, '', location.pathname);
-      $('tekst').textContent = 'Oei, dat pakje ging niet open. Probeer het nog eens? 🙈';
+      history.replaceState(null, '', location.pathname + location.search);
+      Wereld.tekst($('tekst'), 'Oei, dat pakje ging niet open. Probeer het nog eens? 🙈');
     }
   }
 
   addEventListener('hashchange', route);
   $('terug').addEventListener('click', () => {
     if (viaKlik) { viaKlik = false; history.back(); }
-    else { history.replaceState(null, '', location.pathname); route(); }
+    else { history.replaceState(null, '', location.pathname + location.search); route(); }
   });
-  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; toonDeur(); });
+  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; Wereld.zet({}); toonDeur(); });
 
   // Max. 5 foute pogingen per uur, per toestel
   const MAX = 5, UUR = 3600000;
@@ -202,7 +221,7 @@
     e.preventDefault();
     if (wachttijd()) return toonDeur(wachttijd());
     $('openBtn').disabled = true;
-    $('melding').textContent = 'Even kijken...';
+    meld('Even kijken...');
     $('slot').classList.remove('schud');
     try {
       const bestand = await haal('kast');
@@ -221,6 +240,7 @@
     $('openBtn').disabled = false;
   });
 
+  Wereld.start();
   (async () => {
     const s = bewaar.get('sleutel');
     if (!s) return toonDeur();
@@ -228,31 +248,6 @@
     catch (e) { toonDeur(e.name === 'OperationError' ? 'Er is een nieuw geheim woord. Weet jij het? 😏' : 'Oei, geen verbinding. Probeer het straks nog eens. 🙈'); }
   })();
 
-  // Lucht: sneeuw in de winter, de rest van het jaar fonkelende sterren
-  (() => {
-    const c = $('lucht'), x = c.getContext('2d'), winter = [11, 0, 1].includes(new Date().getMonth());
-    let p = [];
-    const maat = () => {
-      c.width = innerWidth; c.height = innerHeight;
-      p = Array.from({ length: 110 }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: Math.random() * (winter ? 3 : 1.4) + (winter ? 1 : .5), v: Math.random() + .5, o: Math.random() * .5 + .3 }));
-      if (rustig) teken(0);
-    };
-    const teken = t => {
-      if ($('venster').hidden) {
-        x.clearRect(0, 0, c.width, c.height);
-        for (const f of p) {
-          if (winter) { f.y += f.v; f.x += Math.sin(f.y * .01) * .2; if (f.y > c.height) { f.y = -10; f.x = Math.random() * c.width; } }
-          x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7);
-          x.fillStyle = `rgba(255,255,255,${winter ? f.o : f.o * (1 + Math.sin(t / 700 * f.v + f.x)) / 1.2})`;
-          x.fill();
-        }
-      }
-      if (!rustig) requestAnimationFrame(teken);
-    };
-    addEventListener('resize', maat);
-    maat();
-    if (!rustig) requestAnimationFrame(teken);
-  })();
 </script>
 </body>
 </html>
