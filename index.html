@@ -45,8 +45,6 @@
   .naam { min-height: 28px; }
   .nieuw { position: absolute; top: 6px; right: 0; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
   @keyframes wip { 50% { transform: translateY(-4px); } }
-  .link { background: none; border: 0; padding: 10px; cursor: pointer; opacity: .85; }
-  .link:hover { opacity: 1; }
 
   #venster { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 5; background: #0b1a3a; }
   #venster iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -73,7 +71,6 @@
   <p id="tekst"></p>
   <p id="sfeer"></p>
   <div id="kast"></div>
-  <button class="link" id="opslot" data-px="Terug op slot doen 🔒"></button>
 </main>
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
@@ -226,7 +223,6 @@
     if (viaKlik) { viaKlik = false; history.back(); }
     else { history.replaceState(null, '', location.pathname + location.search); route(); }
   });
-  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; pakjes.clear(); openNu.clear(); bewaarOpen(); Wereld.zet({}); toonDeur(); });
 
   // Max. 5 foute pogingen per uur, per toestel
   const MAX = 5, UUR = 3600000;
