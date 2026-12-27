@@ -22,6 +22,7 @@
   main { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 2rem 1rem calc(var(--grond, 150px) + 1rem); }
   h1 { margin-bottom: .5rem; }
   #sfeer { margin-top: .5rem; }
+  #mis { margin-top: 1.3rem; display: grid; gap: 2px; }
 
   /* Geblokte knoppen en vakjes: rand uit losse schaduwblokken */
   .btn, #woord, #terug, .nieuw { border: 0; border-radius: 0; box-shadow: 0 -4px #2a1230, 0 4px #2a1230, -4px 0 #2a1230, 4px 0 #2a1230; }
@@ -88,6 +89,7 @@
   <p id="sfeer"></p>
   <div id="kast"></div>
   <button class="btn" id="filmknop" data-px="Bekijk de film" hidden></button>
+  <div id="mis"><p data-px="Mis je mij?" data-kleur="#ffe46b"></p><p data-px="Klik op het beertje voor een kus"></p></div>
 </main>
 
 <div id="film" hidden>
@@ -103,7 +105,7 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=6"></script>
+<script src="wereld.js?v=7"></script>
 <script src="film.js?v=1"></script>
 <script>
   const ITER = 600000; // zelfde getal als in publiceer.mjs
@@ -124,7 +126,7 @@
   let key = null, kast = null, viaKlik = false, beurt = 0;
 
   const groot = () => (innerWidth < 600 ? 3 : 5);
-  document.querySelectorAll('[data-px]').forEach(el => Wereld.tekst(el, el.dataset.px, { px: el.tagName === 'H1' ? groot() : el.tagName === 'H2' ? 3 : 2 }));
+  document.querySelectorAll('[data-px]').forEach(el => Wereld.tekst(el, el.dataset.px, { px: el.tagName === 'H1' ? groot() : el.tagName === 'H2' ? 3 : 2, ...(el.dataset.kleur && { kleur: el.dataset.kleur }) }));
   const meld = zin => Wereld.tekst($('melding'), zin, { kleur: '#ffe46b' });
 
   // Zinnetje dat bij het thema hoort

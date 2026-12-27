@@ -410,9 +410,10 @@ const Wereld = (() => {
     c.restore();
     beer.hartjes = beer.hartjes.filter(h => klok - h.t < 1.6);
     for (const h of beer.hartjes) if (klok >= h.t) hart(x + h.x + Math.sin((klok - h.t) * 5 + h.f) * 3, y - 6 - (klok - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
-    // Tekstballon tot er één keer op de beer geklikt is; in de film altijd in de winter
-    if (!beer.hartjes.length && (film ? film.thema === 'winter' && film.f > .15 && film.f < .9 : !beer.geaaid && (rustig || klok % 9 > 3))) {
-      const zin = 'Klik op mij!', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
+    // Tekstballon: na een klik een kus, anders een uitnodiging (minder vaak zodra ze het kent)
+    const kus = beer.hartjes.length > 0;
+    if (kus || (film ? film.thema === 'winter' && film.f > .12 && film.f < .92 : rustig || (beer.geaaid ? klok % 20 > 15 : klok % 9 > 2))) {
+      const zin = kus ? 'Mwah! X' : 'Klik voor een kus!', b = letters(zin).w + 8, bx = Math.round(Math.max(cam + 2, Math.min(cam + V - b - 2, x + 7 - b / 2))), by = y - 27;
       r(bx, by + 1, b, 11, '#2a1230'); r(bx + 1, by, b - 2, 13, '#2a1230'); r(bx + 1, by + 1, b - 2, 11, '#fff'); r(x + 5, by + 12, 5, 2, '#2a1230'); r(x + 6, by + 11, 3, 2, '#fff'); r(x + 7, by + 13, 1, 1, '#fff'); r(x + 6, by + 14, 3, 1, '#2a1230');
       schrijf(zin, bx + Math.round(b / 2), by + 1, '#e0304a');
     }
