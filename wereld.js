@@ -451,17 +451,49 @@ const Wereld = (() => {
     if (rustig) setInterval(() => teken(0), 60000); else requestAnimationFrame(lus);
   }
 
-  /* ---------- Pixelcadeau ---------- */
-  const KLEUR = [['#e0304a', '#a3142f', '#ff7a86'], ['#ff7fae', '#c9447a', '#ffc2d8'], ['#3fa85a', '#237040', '#8adf96'], ['#8a6be0', '#5a3fae', '#c2adff']];
-  function cadeau(i, icoon) {
-    const [k, d, l] = KLEUR[i % 4], vorig = c, doos = maak(32, 22), deksel = maak(32, 15), g = '#ffd23f', gd = '#d99a12', o = '#2a1230';
-    c = doos.getContext('2d'); r(2, 0, 28, 22, o); r(3, 0, 26, 21, k); r(25, 0, 4, 21, d); r(3, 0, 26, 2, d); r(4, 3, 1, 15, l); r(13, 0, 6, 21, g); r(18, 0, 1, 21, gd);
-    disk(16, 11, 7, o); disk(16, 11, 6, '#fff8e7'); c.drawImage(emoji(icoon, 12), 10, 5);
-    c = deksel.getContext('2d'); r(0, 7, 32, 8, o); r(1, 8, 30, 6, k); r(1, 8, 30, 1, l); r(26, 9, 5, 5, d); r(13, 8, 6, 6, g); r(18, 8, 1, 6, gd);
-    for (const s of [0, 1]) { const x = s ? 17 : 6; r(x, 1, 9, 6, o); r(x + 1, 2, 7, 4, g); r(x + 3, 3, 3, 2, gd); } r(13, 3, 6, 6, o); r(14, 4, 4, 4, g);
-    c = vorig; doos.className = 'doos'; deksel.className = 'deksel';
-    return [deksel, doos];
+  /* ---------- Pakjes ---------- */
+  const IP = { Y: '#ffd23f', y: '#d99a12', R: '#e0304a', w: '#ffffff', g: '#2f9f4a', G: '#1d6b3a', b: '#7a4a28', P: '#ff7fae', B: '#6bc8ff', c: '#fff3d6', k: '#2a1230' };
+  // Getekende icoontjes: gebruik de naam of de emoji in cadeautjes.json. Andere emoji's worden verkleind.
+  const ICOON = {
+    oorbel: ['..Y.....Y..', '.Y.Y...Y.Y.', '...Y.....Y.', '..Y.....Y..', '..Y.....Y..', '.YYY...YYY.', 'YRRRY.YRRRY', 'YRwRY.YRwRY', 'YRRRY.YRRRY', '.YYY...YYY.', '..y.....y..'],
+    boom: ['.....Y.....', '....YYY....', '.....g.....', '....ggG....', '...gRggG...', '....ggG....', '...gggYG...', '..gYggggG..', '...ggRgG...', '.ggggggYGG.', '.....b.....'],
+    hart: ['...........', '.RR.....RR.', 'RwRR...RRRR', 'RwRRRRRRRRR', 'RRRRRRRRRRR', '.RRRRRRRRR.', '..RRRRRRR..', '...RRRRR...', '....RRR....', '.....R.....', '...........'],
+    taart: ['.....Y.....', '.....R.....', '.....w.....', '..PPPPPPP..', '..PwPwPwP..', '..ccccccc..', 'PPPPPPPPPPP', 'PwPPwPPwPPP', 'ccccccccccc', 'cPcPcPcPcPc', 'ccccccccccc'],
+    foto: ['...........', '...kkk.....', '.wwwwwwwww.', 'wwwwBBBwwRw', 'wwwBkkkBwww', 'wwBkkBkkBww', 'wwBkBwkkBww', 'wwBkkkkkBww', 'wwwBkkkBwww', '.wwwBBBwww.', '...........']
+  };
+  const ALIAS = { '🎄': 'boom', '❤': 'hart', '🎂': 'taart', '📷': 'foto', '📸': 'foto' };
+  const KLEUR = [['#e0304a', '#a3142f', '#ff7a86'], ['#ff7fae', '#c9447a', '#ffc2d8'], ['#8a6be0', '#5a3fae', '#c2adff'], ['#4fb4ee', '#2a78b8', '#b0e2ff'], ['#3fa85a', '#237040', '#8adf96']];
+  const RAND = '#2a1230', GOUD = '#ffd23f', DOF = '#d99a12';
+  const icoonCache = {};
+  function icoonBeeld(naam) {
+    if (icoonCache[naam]) return icoonCache[naam];
+    const vorig = c, rijen = ICOON[ALIAS[naam.replace(/\uFE0F/g, '')] || naam], uit = maak(15, 15); let vorm;
+    if (rijen) { vorm = maak(15, 15); c = vorm.getContext('2d'); sprite(rijen, IP, 2, 2); } else { vorm = maak(15, 15); vorm.getContext('2d').drawImage(emoji(naam, 13), 1, 1); }
+    const rand = maak(15, 15), q = rand.getContext('2d'); q.drawImage(vorm, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = RAND; q.fillRect(0, 0, 15, 15);
+    c = uit.getContext('2d'); for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) c.drawImage(rand, i, j); c.drawImage(vorm, 0, 0);
+    c = vorig; return icoonCache[naam] = uit;
+  }
+  // f = 0 dicht, 1 helemaal open; bekend = al eens geopend, dan staat het icoontje op het pakje
+  function pakje(doek, { icoon, kleur, bekend, f = 0, t = 0 }) {
+    const [k, d, l] = KLEUR[kleur % 5], vorig = c, X = 3, Y = 10;
+    c = doek.getContext('2d'); c.clearRect(0, 0, 34, 46); c.save(); c.translate(X, Y);
+    if (f > 0) {
+      const op = Math.min(1, f * 2.5), puls = .62 + Math.sin(t * 2.4) * .16;
+      for (let j = 0; j < 11; j++) { const u = j >> 1; r(5 - u, 19 - j, 18 + u * 2, 1, `rgba(255,228,120,${Math.max(0, op * puls * (1 - j / 11))})`); }
+      const g = Math.max(0, Math.min(1, (f - .3) / .7)), uit = 1 - (1 - g) ** 3;
+      if (g > 0) c.drawImage(icoonBeeld(icoon), 6, Math.round(20 - uit * 18 + (f === 1 ? Math.sin(t * 2) * 1.2 : 0)));
+      if (f === 1) for (const [i, [a, b]] of [[2, 11], [25, 6], [23, 14], [4, 2]].entries()) if (Math.sin(t * 3 + i * 1.7) > 0) { r(a, b - 1, 1, 3, '#fffbe0'); r(a - 1, b, 3, 1, '#fffbe0'); }
+    }
+    r(3, 20, 22, 16, RAND); r(4, 20, 20, 15, k); r(21, 20, 3, 15, d); r(4, 20, 20, 1, d); r(5, 22, 1, 10, l);
+    if (bekend && f === 0) c.drawImage(icoonBeeld(icoon), 6, 21); else { r(12, 20, 4, 15, GOUD); r(15, 20, 1, 15, DOF); }
+    if (f > 0) r(3, 19, 22, 1, RAND);
+    if (f < .6) {
+      const v = f / .6; c.globalAlpha = v > .7 ? (1 - v) / .3 : 1; c.translate(Math.round(v * v * 6), -Math.round(Math.sin(v * Math.PI / 2) * 17));
+      r(2, 14, 24, 7, RAND); r(3, 15, 22, 5, k); r(3, 15, 22, 1, l); r(22, 16, 3, 4, d); r(12, 15, 4, 5, GOUD); r(15, 15, 1, 5, DOF);
+      r(6, 8, 7, 6, RAND); r(15, 8, 7, 6, RAND); r(7, 9, 5, 4, GOUD); r(16, 9, 5, 4, GOUD); r(9, 10, 2, 2, DOF); r(17, 10, 2, 2, DOF); r(11, 10, 6, 5, RAND); r(12, 11, 4, 3, GOUD);
+    }
+    c.restore(); c = vorig;
   }
 
-  return { zon, kiesThema, teken, start, tekst, cadeau, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
+  return { zon, kiesThema, teken, start, tekst, pakje, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
 })();

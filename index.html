@@ -36,15 +36,14 @@
   @keyframes schud { 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-4px); } }
 
   /* Kast: elke kaart draagt een stuk plank, zodat de plank per rij doorloopt */
-  #kast { display: flex; flex-wrap: wrap; justify-content: center; margin: 2.2rem 0 1rem; row-gap: 2rem; max-width: 1000px; }
-  .pak { position: relative; width: clamp(150px, 44vw, 220px); background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
-  .pak .doos, .pak .deksel { display: block; width: 128px; }
-  .pak .deksel { position: relative; z-index: 1; margin-bottom: -4px; transition: transform .45s steps(5); }
-  .pak:hover .deksel, .pak:focus-visible .deksel { transform: translateY(-4px); }
-  .pak.open .deksel { transform: translate(12px, -36px); }
-  .plank { align-self: stretch; height: 16px; background: linear-gradient(#e0a562 4px, #a8682f 4px 12px, #6b3d1a 12px); margin-bottom: 8px; }
+  #kast { display: flex; flex-wrap: wrap; justify-content: center; margin: 1.2rem 0 1rem; row-gap: 1rem; max-width: 1000px; }
+  .pak { position: relative; width: clamp(104px, 29vw, 132px); background: none; border: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+  .pak > canvas { width: 102px; display: block; }
+  .pak:not(.open):hover > canvas { animation: hop .5s steps(3) infinite; }
+  @keyframes hop { 50% { transform: translateY(-6px); } }
+  .plank { align-self: stretch; height: 12px; background: linear-gradient(#e0a562 3px, #a8682f 3px 9px, #6b3d1a 9px); margin-bottom: 8px; }
   .naam { min-height: 28px; }
-  .nieuw { position: absolute; top: -14px; right: 8px; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
+  .nieuw { position: absolute; top: 6px; right: 0; z-index: 2; background: #ffd23f; padding: 0 6px; animation: wip 1s steps(2) infinite; }
   @keyframes wip { 50% { transform: translateY(-4px); } }
   .link { background: none; border: 0; padding: 10px; cursor: pointer; opacity: .85; }
   .link:hover { opacity: 1; }
@@ -79,7 +78,7 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=3"></script>
+<script src="wereld.js?v=4"></script>
 <script>
   const ITER = 600000; // zelfde getal als in publiceer.mjs
   const $ = id => document.getElementById(id);
@@ -90,6 +89,11 @@
     del: k => { try { localStorage.removeItem('bollie-' + k); } catch {} }
   };
   const b64 = { uit: s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), naar: b => btoa(String.fromCharCode(...new Uint8Array(b))) };
+  // Per bezoek: welke pakjes staan open? Verdwijnt als het tabblad dichtgaat.
+  let openNu = new Set();
+  try { openNu = new Set(JSON.parse(sessionStorage.getItem('bollie-open') || '[]')); } catch {}
+  const bewaarOpen = () => { try { sessionStorage.setItem('bollie-open', JSON.stringify([...openNu])); } catch {} };
+  const pakjes = new Map();
   let key = null, kast = null, viaKlik = false, beurt = 0;
 
   const groot = () => (innerWidth < 600 ? 3 : 5);
@@ -143,24 +147,35 @@
     Wereld.tekst($('tekst'), kast.tekst);
     toonSfeer();
     const gezien = (bewaar.get('gezien') || '').split(',');
+    pakjes.clear();
     $('kast').replaceChildren(...kast.items.map((item, i) => {
-      const kleur = (kast.items.length - 1 - i) % 4; // vaste kleur, ook als er nieuwe bijkomen
-      const b = document.createElement('button');
-      b.className = 'pak';
-      const plank = document.createElement('span'), naam = document.createElement('span'), datum = document.createElement('span');
-      plank.className = 'plank'; naam.className = 'naam';
-      Wereld.tekst(naam, item.titel, { kleur: '#ffe9a0' });
-      Wereld.tekst(datum, new Date(item.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }));
-      b.append(...Wereld.cadeau(kleur, item.icoon), plank, naam, datum);
-      if (!gezien.includes(item.id)) {
-        const n = document.createElement('span');
-        n.className = 'nieuw'; Wereld.tekst(n, 'Nieuw!', { kleur: '#2a1230', rand: '' });
-        b.append(n);
-      }
+      const b = document.createElement('button'), doos = document.createElement('canvas'), plank = document.createElement('span'), naam = document.createElement('span'), datum = document.createElement('span');
+      b.className = 'pak'; doos.width = 34; doos.height = 46; plank.className = 'plank'; naam.className = 'naam';
+      // vaste kleur, ook als er nieuwe bijkomen
+      const p = { b, icoon: item.icoon, kleur: kast.items.length - 1 - i, bekend: gezien.includes(item.id), f: openNu.has(item.id) ? 1 : 0, bezig: false };
+      p.teken = () => Wereld.pakje(doos, { ...p, t: performance.now() / 1000 });
+      p.toon = () => {
+        b.classList.toggle('open', p.f > 0);
+        b.setAttribute('aria-label', p.bekend ? item.titel : 'Nog een verrassing');
+        Wereld.tekst(naam, p.bekend ? item.titel : '???', { kleur: '#ffe9a0' });
+        Wereld.tekst(datum, p.bekend ? new Date(item.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }) : '');
+        if (p.bekend) b.querySelector('.nieuw')?.remove();
+        p.teken();
+      };
+      p.open = () => { p.bekend = true; p.f = 1; p.bezig = false; openNu.add(item.id); bewaarOpen(); p.toon(); };
+      b.append(doos, plank, naam, datum);
+      if (!p.bekend) { const n = document.createElement('span'); n.className = 'nieuw'; Wereld.tekst(n, 'Nieuw!', { kleur: '#2a1230', rand: '' }); b.append(n); }
+      const ga = () => { viaKlik = true; location.hash = item.id; };
       b.addEventListener('click', () => {
-        b.classList.add('open');
-        setTimeout(() => { viaKlik = true; location.hash = item.id; }, rustig ? 0 : 550);
+        if (p.bezig) return;
+        if (p.f === 1 || rustig) return ga();
+        p.bezig = true; b.querySelector('.nieuw')?.remove(); b.classList.add('open');
+        const begin = performance.now(), stap = setInterval(() => {
+          p.f = Math.min(1, (performance.now() - begin) / 900); p.teken();
+          if (p.f === 1) { clearInterval(stap); setTimeout(ga, 500); }
+        }, 60);
       });
+      pakjes.set(item.id, p); p.toon();
       return b;
     }));
     route();
@@ -171,7 +186,6 @@
     $('venster').hidden = true;
     $('venster').querySelector('iframe')?.remove();
     document.body.style.overflow = '';
-    document.querySelectorAll('.pak.open').forEach(p => p.classList.remove('open'));
   }
 
   async function route() {
@@ -193,21 +207,26 @@
       f.focus();
       const gezien = new Set((bewaar.get('gezien') || '').split(',').filter(Boolean)).add(item.id);
       bewaar.set('gezien', [...gezien].join(','));
-      [...$('kast').children][kast.items.indexOf(item)].querySelector('.nieuw')?.remove();
+      pakjes.get(item.id)?.open();
     } catch {
       if (mijn !== beurt) return;
       sluit();
+      const p = pakjes.get(item.id);
+      if (p && !openNu.has(item.id)) { p.f = 0; p.bezig = false; p.toon(); }
       history.replaceState(null, '', location.pathname + location.search);
       Wereld.tekst($('tekst'), 'Oei, dat pakje ging niet open. Probeer het nog eens? 🙈');
     }
   }
+
+  // Open pakjes gloeien en fonkelen zachtjes
+  if (!rustig) setInterval(() => { if ($('venster').hidden && !document.hidden) for (const p of pakjes.values()) if (p.f === 1) p.teken(); }, 120);
 
   addEventListener('hashchange', route);
   $('terug').addEventListener('click', () => {
     if (viaKlik) { viaKlik = false; history.back(); }
     else { history.replaceState(null, '', location.pathname + location.search); route(); }
   });
-  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; Wereld.zet({}); toonDeur(); });
+  $('opslot').addEventListener('click', () => { bewaar.del('sleutel'); key = kast = null; pakjes.clear(); openNu.clear(); bewaarOpen(); Wereld.zet({}); toonDeur(); });
 
   // Max. 5 foute pogingen per uur, per toestel
   const MAX = 5, UUR = 3600000;
