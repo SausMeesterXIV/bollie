@@ -1,21 +1,35 @@
 // Eenmalige trailer. De teksten staan versleuteld in kast.bin (zie "film" in cadeautjes.json).
 const Film = (() => {
   const MAAT = 2.4, ACHTSTE = MAAT / 8; // 100 bpm, 4 tellen per maat
-  const UUR = { nieuwjaar: [23, 23.5], winter: [8, 12], valentijn: [17, 20.2], lente: [7.5, 12], pasen: [10, 14], zomer: [16, 20.4], herfst: [15, 19.5], verjaardag: [12, 16], halloween: [22, 23], jubileum: [18.6, 20.6], sinterklaas: [21, 22], kerst: [17.5, 21] };
+  const UUR = {
+    nieuwjaar: [23, 23.5], winter: [8, 12], valentijn: [17, 20.2], lente: [7.5, 12], pasen: [10, 14], zomer: [16, 20.4], herfst: [15, 19.5], verjaardag: [12, 16], halloween: [22, 23], jubileum: [18.6, 20.6], sinterklaas: [21, 22], kerst: [17.5, 21],
+    st_start: [12, 12.5], st_stapel: [12, 12.5], st_pauze: [12, 12.5], st_berg: [14, 17], st_feest: [21, 22]
+  };
   const KLOK = { nieuwjaar: 7, sinterklaas: 3, kerst: 21, zomer: 9 }; // begin van de animatie, zodat slee en boot in beeld komen
 
   /* ---------- Muziek: zelfgemaakte chiptune ---------- */
   const noot = { C: 48, D: 50, F: 53, G: 55, A: 57, Bb: 58, B: 59 };
   const akkoord = n => { const m = n.endsWith('m'), g = noot[m ? n.slice(0, -1) : n]; return [g, g + (m ? 3 : 4), g + 7, g + 12, g + (m ? 15 : 16)]; };
-  const LOOP = 'C F G | C G | Am F | F C | C G | Am F | D A | Bm G | D A | Dm Bb | F C | F G | C Am | F G | G | C F G C'.split(/[ |]+/);
+  const STIJL = {
+    jaar: {
+      loop: 'C F G | C G | Am F | F C | C G | Am F | D A | Bm G | D A | Dm Bb | F C | F G | C Am | F G | G | C F G C'.split(/[ |]+/),
+      sfeer: m => m < 3 ? 'intro' : m < 5 ? 'vol' : m < 7 ? 'klok' : m < 9 ? 'zacht' : m < 19 ? 'vol' : m < 21 ? 'spook' : m < 23 ? 'zacht' : m < 27 ? 'bel' : m < 29 ? 'zacht' : m === 29 ? 'opbouw' : m < 33 ? 'vol' : 'slot',
+      montage: ['lente', 'zomer', 'herfst', 'pasen', 'verjaardag', 'kerst'],
+      slot: 'nieuwjaar'
+    },
+    studeren: {
+      loop: 'C F | C G | Am F | F C | F G | C F G C'.split(/[ |]+/),
+      sfeer: m => m < 1 ? 'intro' : m < 4 ? 'vol' : m < 6 ? 'spook' : m < 8 ? 'zacht' : m < 13 ? 'vol' : 'slot',
+      montage: [],
+      slot: 'st_feest'
+    }
+  };
   const MELODIE = [[2, , 3, 2, 1, , 2, ,], [3, , 2, 1, 0, , 1, 2], [0, 1, 2, 3, , 3, 2, ,], [4, , 3, , 2, , , ,]];
-  // sfeer per maat: hoeveel instrumenten spelen er mee
-  const sfeer = m => m < 3 ? 'intro' : m < 5 ? 'vol' : m < 7 ? 'klok' : m < 9 ? 'zacht' : m < 19 ? 'vol' : m < 21 ? 'spook' : m < 23 ? 'zacht' : m < 27 ? 'bel' : m < 29 ? 'zacht' : m === 29 ? 'opbouw' : m < 33 ? 'vol' : 'slot';
-  function partituur() {
-    const e = [], zet = (t, soort, n, d, v) => e.push({ t, soort, n, d, v });
-    LOOP.forEach((naam, m) => {
-      const a = akkoord(naam), s = sfeer(m), t0 = m * MAAT, T = i => t0 + i * ACHTSTE;
-      if (s === 'intro') { a.slice(0, 4).forEach((n, i) => zet(T(i), 'klok', n + 12, 2, .5)); zet(t0, 'bas', a[0] - 12, MAAT, .7); if (m === 2) for (let i = 0; i < 8; i++) zet(T(i), 'ruis', 0, .05, .08 + i * .04); return; }
+  function partituur(stijl = 'jaar') {
+    const S = STIJL[stijl] || STIJL.jaar, e = [], zet = (t, soort, n, d, v) => e.push({ t, soort, n, d, v });
+    S.loop.forEach((naam, m) => {
+      const a = akkoord(naam), s = S.sfeer(m), t0 = m * MAAT, T = i => t0 + i * ACHTSTE;
+      if (s === 'intro') { a.slice(0, 4).forEach((n, i) => zet(T(i), 'klok', n + 12, 2, .5)); zet(t0, 'bas', a[0] - 12, MAAT, .7); if (stijl === 'jaar' && m === 2) for (let i = 0; i < 8; i++) zet(T(i), 'ruis', 0, .05, .08 + i * .04); return; }
       if (s === 'slot') { a.forEach((n, i) => zet(T(i * .5), 'klok', n + 12, 3, .6)); zet(t0, 'bas', a[0] - 12, MAAT, .8); return; }
       for (let i = 0; i < 8; i++) {
         const mel = MELODIE[m % 4][i];
@@ -51,20 +65,20 @@ const Film = (() => {
 
   /* ---------- Tijdlijn ---------- */
   function tijdlijn(f) {
-    const l = []; let t = 0;
+    const S = STIJL[f.stijl || 'jaar'], l = []; let t = 0;
     const erbij = (d, x) => { l.push({ van: t, d, ...x }); t += d; };
     f.intro.forEach(([klein, groot, zin]) => erbij(MAAT, { klein, groot, zin }));
     f.scenes.forEach(([thema, klein, zin], i) => erbij(MAAT * 2, { thema, klein, zin, soort: i % 2 ? 'blokjes' : 'iris' }));
     // De beer alleen, klikbaar voor een kus
-    erbij(MAAT * 2, { thema: 'lente', groot: f.kus[0], zin: f.kus[1], soort: 'iris', alleen: true, uur: [18.7, 20.2] });
-    ['lente', 'zomer', 'herfst', 'pasen', 'verjaardag', 'kerst'].forEach(thema => erbij(MAAT / 6, { thema, snel: true }));
-    erbij(MAAT * 2, { thema: 'nieuwjaar', groot: f.slot[0], zin: f.slot[1], soort: 'iris', slot: 1 });
-    erbij(MAAT * 2, { thema: 'nieuwjaar', groot: f.slot[2], zin: f.slot[3], soort: 'iris', slot: 2 });
+    if (f.kus) erbij(MAAT * 2, { thema: 'lente', groot: f.kus[0], zin: f.kus[1], soort: 'iris', alleen: true, uur: [18.7, 20.2] });
+    S.montage.forEach(thema => erbij(MAAT / 6, { thema, snel: true }));
+    erbij(MAAT * 2, { thema: S.slot, groot: f.slot[0], zin: f.slot[1], soort: 'iris', slot: 1 });
+    erbij(MAAT * 2, { thema: S.slot, groot: f.slot[2], zin: f.slot[3], soort: 'iris', slot: 2 });
     return { l, totaal: t };
   }
 
   function speel(f, klaar) {
-    const $ = id => document.getElementById(id), smal = innerWidth < 600, { l, totaal } = tijdlijn(f), noten = partituur();
+    const $ = id => document.getElementById(id), smal = innerWidth < 600, { l, totaal } = tijdlijn(f), noten = partituur(f.stijl || 'jaar');
     let tikken = 0, ctx = null, muziek = null, t = 0, start = 0, volgende = 0, nu = null, voorbij = false, sprong = 0;
     try { ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); muziek = maakMuziek(ctx); start = ctx.currentTime + .1; } catch { ctx = null; }
 

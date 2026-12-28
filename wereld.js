@@ -156,6 +156,31 @@ const Wereld = (() => {
     sprite(LANG, { ...b, ...extra.poppetjes.lang }, x + 11, y - 20 + 1 - wip);
     const f = (t * .4) % 1; hart(x + 9 + Math.round(Math.sin(f * 6) * 2), y - 26 - Math.round(f * 14), f < .8 ? '#ff4d6d' : '#ff9fb0'); });
   }
+  function figuur(soort, x, y, { flip, slaap, hoed, armen, stap } = {}) {
+    if (!extra.poppetjes?.[soort]) return;
+    const lang = soort === 'lang', pal = { k: '#2a1a14', m: '#c2504f', r: '#f2a08e', ...extra.poppetjes[soort] }, rijen = [...(lang ? LANG : KORT)];
+    if (slaap) { const i = lang ? 4 : 5; rijen[i] = rijen[i].replaceAll('k', 'S'); }
+    if (armen === 'hoog') {
+      if (lang) {
+        for (const i of [4, 5]) rijen[i] = 'S' + rijen[i].slice(1, 11) + 'S';
+        for (const i of [6, 7, 8, 9, 10]) rijen[i] = 'T' + rijen[i].slice(1, 11) + 'T';
+        rijen[11] = '..HTTTTTTH..'; rijen[12] = '..TTTTTTTT..'; rijen[13] = '...TTTTTT...';
+      } else {
+        for (const i of [4, 5]) rijen[i] = '.S' + rijen[i].slice(2, 10) + 'S.';
+        for (const i of [6, 7, 8, 9]) rijen[i] = '.T' + rijen[i].slice(2, 10) + 'T.';
+        rijen[10] = '.TTTTWWTTTT.';
+        for (const i of [11, 12, 13, 14]) rijen[i] = '...TTtTTT...';
+      }
+    }
+    if (stap === 1) {
+      if (lang) { rijen[18] = '.PPP....PPP.'; rijen[19] = '.ZZZ....ZZZ.'; }
+      else { rijen[18] = '..PP....PP..'; rijen[19] = '..PP....PP..'; rijen[20] = '.ZZZ....ZZZ.'; }
+    }
+    c.save(); c.translate(Math.round(x) + (flip ? 12 : 0), Math.round(y)); c.scale(flip ? -1 : 1, 1);
+    sprite(rijen, pal, 0, 0);
+    if (hoed === 'baret') { r(2, -3, 8, 1, '#2c2c40'); r(5, -3, 2, 1, '#ffd23f'); r(1, -2, 10, 1, '#1b1b2b'); r(3, -1, 6, 2, '#1b1b2b'); r(10, -1, 1, 3, '#ffd23f'); }
+    c.restore();
+  }
   const BEER = ['.ooo......ooo.', 'obbboooooobbbo', 'obllbbbbbbllbo', '.obbbbbbbbbbo.', 'obbbbkbbbbkbbo', 'obbbbkbbbbkbbo', 'obbbbblkklbbbo', 'obbpbllllllbpo', 'obbbbllllllbbo', '.obbbbbbbbbbo.', '..oobbbbbboo..', '.obbblllbbbbo.', '.obbblllbbbbo.', '.obbbbbbbbbbo.'];
   const HAND = ['..kk......', '.kwwk.....', '.kwwk.....', '.kwwkkk...', '.kwwkwwkk.', 'kkwwkwwkwk', 'kwkwwwwwwk', 'kwwwwwwwwk', '.kwwwwwwgk', '..kwwwwgk.', '..kwwwwgk.', '..kkkkkkk.'];
   const POTEN = [['.obbo....obbo.', '.oooo....oooo.'], ['..obbo..obbo..', '..oooo..oooo..']];
@@ -186,7 +211,9 @@ const Wereld = (() => {
     strik: () => { r(4, 9, 3, 3, '#ff3d64'); r(8, 9, 3, 3, '#ff3d64'); r(7, 10, 1, 1, '#a3123a'); },
     oren: () => { for (const x of [3, 9]) { r(x, -7, 3, 8, '#fff'); r(x + 1, -6, 1, 6, '#ffb3c7'); } },
     heks: () => { r(0, 0, 14, 2, '#2b1a47'); r(3, -3, 8, 3, '#3a2460'); r(3, -1, 8, 1, '#ff8a1f'); r(5, -6, 5, 3, '#3a2460'); r(7, -8, 4, 2, '#3a2460'); },
-    mijter: () => { for (let j = 0; j < 8; j++) { const w = Math.min(4, j + 1); r(7 - w, -7 + j, w * 2, 1, '#d8232f'); } r(6, -6, 2, 7, '#ffd23f'); r(4, -3, 6, 2, '#ffd23f'); r(3, 0, 8, 1, '#ffd23f'); }
+    mijter: () => { for (let j = 0; j < 8; j++) { const w = Math.min(4, j + 1); r(7 - w, -7 + j, w * 2, 1, '#d8232f'); } r(6, -6, 2, 7, '#ffd23f'); r(4, -3, 6, 2, '#ffd23f'); r(3, 0, 8, 1, '#ffd23f'); },
+    baret: () => { r(2, -3, 10, 1, '#2c2c40'); r(6, -3, 2, 1, '#ffd23f'); r(1, -2, 12, 1, '#1b1b2b'); r(4, -1, 6, 2, '#1b1b2b'); r(11, -1, 1, 3, '#ffd23f'); },
+    geen: () => {}
   };
 
   /* ---------- Thema's ---------- */
@@ -382,9 +409,9 @@ const Wereld = (() => {
   /* ---------- Vallende dingetjes ---------- */
   const vallen = Array.from({ length: 90 }, (_, i) => ({ x: rnd(i), y: rnd(i + 200), v: .6 + rnd(i + 400), i }));
   function val(soort, t) {
-    const n = { sneeuw: 90, bloesem: 34, bladeren: 30, hartjes: 14, confetti: 70, pepernoten: 34 }[soort] || 0;
+    const n = { sneeuw: 90, bloesem: 34, bladeren: 30, hartjes: 14, confetti: 70, pepernoten: 34, blaadjes: 26 }[soort] || 0;
     for (const f of vallen.slice(0, n)) {
-      const snel = { sneeuw: .05, bloesem: .04, bladeren: .05, hartjes: .03, confetti: .1, pepernoten: .16 }[soort];
+      const snel = { sneeuw: .05, bloesem: .04, bladeren: .05, hartjes: .03, confetti: .1, pepernoten: .16, blaadjes: .03 }[soort];
       const y = ((f.y + t * snel * f.v) % 1) * (H + 10) - 5, x = ((f.x * W + Math.sin(t * f.v + f.i) * 7) % W + W) % W, om = Math.floor(t * 3 * f.v + f.i) % 2;
       if (soort === 'sneeuw') { const s = f.i % 4 ? 1 : 2; r(x, y, s, s, '#fff'); }
       if (soort === 'bloesem') r(x, y, om ? 2 : 1, om ? 1 : 2, f.i % 2 ? '#ffc2da' : '#fff');
@@ -392,22 +419,27 @@ const Wereld = (() => {
       if (soort === 'hartjes') hart(x, H - y, f.i % 2 ? '#ff5f85' : '#ffb3c7');
       if (soort === 'confetti') r(x, y, om ? 2 : 1, om ? 1 : 2, ['#ff5f8f', '#ffd23f', '#6bc8ff', '#8ae08a', '#d59bff'][f.i % 5]);
       if (soort === 'pepernoten') { r(x, y, 3, 2, '#a8662f'); r(x, y, 2, 1, '#cf8d4f'); }
+      if (soort === 'blaadjes') { r(x, y, 4, 5, '#fff'); r(x + 1, y + 1, 2, 1, '#b9c0d0'); r(x + 1, y + 3, 2, 1, '#b9c0d0'); }
     }
   }
 
   /* ---------- De bolliebeer ---------- */
   const beer = { x: 30, r: 1, sprong: -9, stil: 0, hartjes: [] };
   function tekenBeer(T, t, dt) {
-    if (film) { beer.r = 1; beer.stil = 0; beer.x = cam + V * (film.alleen ? .5 : film.hop ? .3 : .42 + film.f * .22) - (film.alleen ? 7 : 0); }
+    const b = film && T.beer ? T.beer(film.f, t) : null;
+    if (b) { beer.r = 1; beer.stil = 0; beer.x = b.x; }
+    else if (film) { beer.r = 1; beer.stil = 0; beer.x = cam + V * (film.alleen ? .5 : film.hop ? .3 : .42 + film.f * .22) - (film.alleen ? 7 : 0); }
     else if (!rustig) {
       if (beer.stil > 0) beer.stil -= dt;
       else { beer.x += beer.r * dt * 9; if (beer.x > W - 22) beer.r = -1; if (beer.x < 6) beer.r = 1; beer.x = Math.max(4, Math.min(W - 18, beer.x)); if (Math.random() < dt * .12) beer.stil = 1.5 + Math.random() * 2; if (Math.random() < dt * .04) beer.r *= -1; }
     }
-    const loopt = beer.stil <= 0 && (film ? !film.hop : !rustig), s = klok - beer.sprong, hoog = film?.hop && !film.alleen && s >= .6 ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
-    const x = Math.round(beer.x), y = H - 21 - hoog;
-    r(x + 1, H - 5, 12, 1, 'rgba(0,0,0,.25)');
+    const loopt = b ? !!b.loopt : beer.stil <= 0 && (film ? !film.hop : !rustig), s = klok - beer.sprong, hoog = b ? 0 : film?.hop && !film.alleen && s >= .6 ? Math.round(Math.abs(Math.sin(t * 5.2)) * 7) : s < .6 ? Math.round(Math.sin(s / .6 * Math.PI) * 13) : 0, stap = loopt ? Math.floor(t * (film ? 7 : 5)) % 2 : 0;
+    const x = Math.round(beer.x), y = b ? Math.round(b.y) : H - 21 - hoog;
+    if (!b) r(x + 1, H - 5, 12, 1, 'rgba(0,0,0,.25)');
     c.save(); c.translate(x + (beer.r < 0 ? 14 : 0), y + stap); c.scale(beer.r, 1);
-    sprite(BEER, BP, 0, 0); HOED[T.hoed](); c.translate(0, -stap); sprite(POTEN[stap], BP, 0, 14);
+    sprite(BEER, BP, 0, 0);
+    if (b?.slaap) { r(5, 4, 1, 1, '#b0703c'); r(10, 4, 1, 1, '#b0703c'); r(4, 5, 2, 1, '#22120a'); r(10, 5, 2, 1, '#22120a'); }
+    HOED[b ? b.hoed || 'geen' : T.hoed]?.(); c.translate(0, -stap); sprite(POTEN[stap], BP, 0, 14);
     c.restore();
     beer.hartjes = beer.hartjes.filter(h => klok - h.t < 1.6);
     for (const h of beer.hartjes) if (klok >= h.t) hart(x + h.x + Math.sin((klok - h.t) * 5 + h.f) * 3, y - 6 - (klok - h.t) * 20, h.f % 2 ? '#ff4d6d' : '#ff9fb5');
@@ -439,23 +471,23 @@ const Wereld = (() => {
     if (film?.zwart) { doek.style.visibility = knop.style.visibility = 'hidden'; return; }
     doek.style.visibility = knop.style.visibility = '';
     const t = film ? film.klok : klok, naam = film ? film.thema : kiesThema(), T = THEMA[naam], hoofd = doek.getContext('2d');
-    if (film) { cam = Math.round((W - V) * film.f); doek.style.left = -cam * S + 'px'; }
+    if (film) { cam = T.stil ? Math.round((W - V) / 2) : Math.round((W - V) * film.f); doek.style.left = -cam * S + 'px'; }
     else if (naam !== huidig) { huidig = naam; document.documentElement.dataset.thema = naam; dispatchEvent(new CustomEvent('thema', { detail: naam })); }
     c = hoofd; const donker = lucht(T, naam, t);
     c = laag.getContext('2d'); c.clearRect(0, 0, W, H); licht = [];
-    T.teken(t);
-    if (film && !film.alleen && !['nieuwjaar', 'valentijn', 'verjaardag', 'jubileum', 'kerst'].includes(naam)) koppel(Math.round(cam + V * (.42 + film.f * .22)) - 32, H - 5, t * 2.4);
+    T.teken(t, film ? film.f : 0);
+    if (film && !film.alleen && !T.beer && !T.zonderKoppel && !['nieuwjaar', 'valentijn', 'verjaardag', 'jubileum', 'kerst'].includes(naam)) koppel(Math.round(cam + V * (.42 + film.f * .22)) - 32, H - 5, t * 2.4);
     // 's Nachts wordt het landschap donkerder, maar lampjes blijven branden
     if (donker > 0) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(14,16,62,${donker * (T.nacht ? .22 : .5)})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     for (const l of licht) typeof l === 'function' ? l() : r(...l);
     c = hoofd; c.drawImage(laag, 0, 0);
-    val(T.val, t); tekenBeer(T, t, dt); if (film) overgang();
+    val(T.val, t); tekenBeer(T, t, dt); if (film) overgang(T, t);
   }
   // Beeld gaat open en dicht: als een cirkel rond de beer, of in blokjes
-  function overgang() {
+  function overgang(T, t) {
     const z = film.zicht; if (z >= 1) return;
     if (film.soort === 'blokjes') { for (let y = 0, i = 0; y < H; y += 8) for (let x = 0; x < V + 8; x += 8) if (rnd(++i) >= z) r(cam + x, y, 8, 8, '#000'); return; }
-    const mx = beer.x + 7, my = H - 14, s = z * z * Math.hypot(V, H);
+    const [mx, my] = T.midden ? T.midden(film.f, t) : [beer.x + 7, H - 14], s = z * z * Math.hypot(V, H);
     for (let y = 0; y < H; y++) { const d = s * s - (y - my) ** 2, w = d > 0 ? Math.round(Math.sqrt(d)) : 0; if (!w) { r(cam, y, V + 1, 1, '#000'); continue; } r(cam, y, Math.max(0, Math.round(mx - w - cam)), 1, '#000'); r(mx + w, y, V + 80, 1, '#000'); }
   }
   // regisseur(dt) geeft per beeldje door wat er te zien is; null stopt de film
@@ -530,5 +562,6 @@ const Wereld = (() => {
     c.restore(); c = vorig;
   }
 
-  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; } };
+  const hulp = { r, disk, sprite, hart, rnd, heuvels, schrijf, breed, grond, boom, bloem, ballon, vlinder, vuurwerk, lampjes, koppel, figuur, gloed: (...l) => licht.push(...l), get W() { return W; }, get H() { return H; }, get G() { return G; } };
+  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; }, voegToe: maak => Object.assign(THEMA, maak(hulp)) };
 })();
