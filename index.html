@@ -25,7 +25,7 @@
   #sfeer { margin-top: .5rem; }
 
   /* Geblokte knoppen en vakjes: rand uit losse schaduwblokken */
-  .btn, #woord, #terug, .nieuw { border: 0; border-radius: 0; box-shadow: 0 -4px #2a1230, 0 4px #2a1230, -4px 0 #2a1230, 4px 0 #2a1230; }
+  .btn, #woord, #terug, #filmpjesterug, .filmkaart, .nieuw { border: 0; border-radius: 0; box-shadow: 0 -4px #2a1230, 0 4px #2a1230, -4px 0 #2a1230, 4px 0 #2a1230; }
   #slot { width: min(380px, 100%); margin-top: 1.5rem; display: grid; gap: 1.3rem; padding: 0 4px; }
   #woord { width: 100%; height: 52px; padding: 0 1rem; font: 700 1.3rem "Courier New", monospace; text-align: center; background: #fff8e7; color: #2a1230; }
   .btn { justify-self: center; background: #e0304a; padding: 12px 24px; cursor: pointer; border-bottom: 4px solid #a3142f; }
@@ -49,13 +49,27 @@
 
   #venster { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 5; background: #0b1a3a; }
   #venster iframe { width: 100%; height: 100%; border: 0; display: block; }
-  #terug { position: absolute; top: 16px; left: 18px; z-index: 6; height: 40px; padding: 0 12px; background: #33458a; cursor: pointer; }
+  #terug, #filmpjesterug { height: 40px; padding: 0 12px; background: #33458a; cursor: pointer; }
+  #terug { position: absolute; top: 16px; left: 18px; z-index: 6; }
   /* Film */
   html.film { background: #000; }
   html.film main { visibility: hidden; }
   html.film #beer { z-index: 5; }
   html.film body { overflow: hidden; }
-  #filmknoppenthuis { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.3rem; }
+  #filmlijst { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; margin: 1.2rem 0 1.6rem; max-width: 960px; width: 100%; }
+  .filmkaart { position: relative; width: 260px; max-width: 100%; background: #262e63; padding: 0 0 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .filmkaart:hover { animation: hop .5s steps(3) infinite; }
+  .filmstrook { position: relative; width: 100%; padding: 14px 0; background: #0b0812; }
+  .filmstrook::before, .filmstrook::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 14px;
+    background: linear-gradient(#0b0812 0 3px, transparent 3px 11px, #0b0812 11px 14px),
+                repeating-linear-gradient(90deg, #0b0812 0 6px, #e8e0d0 6px 14px, #0b0812 14px 20px);
+  }
+  .filmstrook::before { top: 0; }
+  .filmstrook::after { bottom: 0; }
+  .filmstrook > canvas:first-child { display: block; width: 100%; height: auto; }
+  .speel { position: absolute; right: 12px; bottom: 24px; width: 28px; height: 44px; pointer-events: none; }
+  .filmkaart > span:not(.filmstrook):not(.nieuw) { padding: 0 8px; }
   #film { position: fixed; inset: 0; z-index: 4; }
   #filmstart { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; padding: 1rem; background: rgba(8,8,28,.88); }
   #filmtekst { position: absolute; left: 0; right: 0; top: calc(var(--balk, 0px) + 8vh); padding: 0 1rem; display: flex; flex-direction: column; gap: 14px; }
@@ -89,7 +103,13 @@
   <p id="tekst"></p>
   <p id="sfeer"></p>
   <div id="kast"></div>
-  <div id="filmknoppenthuis" hidden></div>
+  <button class="btn" id="filmpjesknop" data-px="Filmpjes" hidden></button>
+</main>
+
+<main id="filmpjes" hidden>
+  <h1 data-px="Filmpjes"></h1>
+  <div id="filmlijst"></div>
+  <button id="filmpjesterug" data-px="← Terug"></button>
 </main>
 
 <div id="film" hidden>
@@ -105,7 +125,7 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=10"></script>
+<script src="wereld.js?v=11"></script>
 <script src="studeren.js?v=2"></script>
 <script src="film.js?v=4"></script>
 <script>
@@ -124,7 +144,15 @@
   const bewaarOpen = () => { try { sessionStorage.setItem('bollie-open', JSON.stringify([...openNu])); } catch {} };
   const pakjes = new Map();
   let filmGezien = false;
-  let key = null, kast = null, viaKlik = false, beurt = 0;
+  let key = null, kast = null, viaKlik = false, filmViaKlik = false, beurt = 0;
+  const filmsLijst = () => kast?.films || (kast?.film ? [kast.film] : []);
+  const speelIcoon = (() => {
+    const c = document.createElement('canvas'), x = c.getContext('2d');
+    c.width = 7; c.height = 11;
+    for (let j = 0; j < 9; j++) { const w = 5 - Math.abs(j - 4); x.fillStyle = '#2a1230'; x.fillRect(0, j, w + 2, 3); }
+    for (let j = 0; j < 9; j++) { const w = 5 - Math.abs(j - 4); x.fillStyle = '#fff'; x.fillRect(1, j + 1, w, 1); }
+    return c;
+  })();
 
   const groot = () => (innerWidth < 600 ? 3 : 5);
   document.querySelectorAll('[data-px]').forEach(el => Wereld.tekst(el, el.dataset.px, { px: el.tagName === 'H1' ? groot() : el.tagName === 'H2' ? 3 : 2 }));
@@ -166,7 +194,7 @@
   }
 
   function toonDeur(melding = '') {
-    $('deur').hidden = false; $('thuis').hidden = true;
+    $('deur').hidden = false; $('thuis').hidden = true; $('filmpjes').hidden = true;
     meld(melding);
   }
 
@@ -209,28 +237,48 @@
       return b;
     }));
     verdeel();
-    route();
     filmStart();
+    route();
   }
 
-  // De nieuwste film komt één keer vanzelf op per toestel; daarna via de knoppen op de hoofdpagina (of ?film).
+  // De nieuwste film komt één keer vanzelf op per toestel; daarna via de knop naar de filmpjespagina (of ?film).
   function filmStart() {
-    const films = kast.films || (kast.film ? [kast.film] : []);
+    const films = filmsLijst();
     const gezienFilms = new Set((bewaar.get('film') || '').split(',').filter(Boolean));
+    const kaarten = new Map();
     const klaar = () => { filmGezien = true; $('film').hidden = true; };
     const speel = f => {
       $('film').hidden = $('filmknoppen').hidden = false; $('filmstart').hidden = true; $('filmtekst').replaceChildren();
       window.filmNu = Film.speel(f, () => {
         gezienFilms.add(f.id);
         bewaar.set('film', [...gezienFilms].join(','));
+        kaarten.get(f.id)?.querySelector('.nieuw')?.remove();
         klaar();
       });
     };
-    $('filmknoppenthuis').hidden = !films.length;
-    $('filmknoppenthuis').replaceChildren(...films.map(f => {
-      const b = document.createElement('button'); b.className = 'btn';
-      Wereld.tekst(b, f.knop || 'Bekijk de film');
+    $('filmpjesknop').hidden = !films.length;
+    $('filmlijst').replaceChildren(...films.map(f => {
+      const b = document.createElement('button'), strook = document.createElement('span'), doek = document.createElement('canvas'), sp = document.createElement('canvas'), titelEl = document.createElement('span');
+      const titel = f.titel || f.knop || 'Film';
+      b.className = 'filmkaart'; b.setAttribute('aria-label', titel);
+      strook.className = 'filmstrook';
+      Wereld.beeldje(doek, f.beeld || f.scenes?.[0]?.[0]);
+      sp.className = 'speel'; sp.width = 7; sp.height = 11; sp.getContext('2d').drawImage(speelIcoon, 0, 0);
+      strook.append(doek, sp);
+      Wereld.tekst(titelEl, titel, { kleur: '#ffe9a0' });
+      b.append(strook, titelEl);
+      if (f.datum) {
+        const datumEl = document.createElement('span');
+        Wereld.tekst(datumEl, new Date(f.datum + 'T12:00').toLocaleDateString('nl-BE', { day: 'numeric', month: 'short', year: 'numeric' }));
+        b.append(datumEl);
+      }
+      if (!gezienFilms.has(f.id)) {
+        const n = document.createElement('span'); n.className = 'nieuw';
+        Wereld.tekst(n, 'Nieuw!', { kleur: '#2a1230', rand: '' });
+        b.append(n);
+      }
       b.onclick = () => speel(f);
+      kaarten.set(f.id, b);
       return b;
     }));
     const f = films[0];
@@ -251,7 +299,17 @@
 
   async function route() {
     const mijn = ++beurt;
-    const item = kast?.items.find(i => i.id === location.hash.slice(1));
+    if (!kast) return sluit();
+    const h = location.hash.slice(1);
+    if (h === 'filmpjes' && filmsLijst().length) {
+      sluit();
+      $('thuis').hidden = true;
+      $('filmpjes').hidden = false;
+      return;
+    }
+    $('filmpjes').hidden = true;
+    $('thuis').hidden = false;
+    const item = kast.items.find(i => i.id === h);
     if (!item) return sluit();
     try {
       const html = await lees(key, await haal(item.id));
@@ -291,6 +349,11 @@
   if (!rustig) setInterval(() => { if ($('venster').hidden && !document.hidden) for (const p of pakjes.values()) if (p.f === 1) p.teken(); }, 120);
 
   addEventListener('hashchange', route);
+  $('filmpjesknop').addEventListener('click', () => { filmViaKlik = true; location.hash = 'filmpjes'; });
+  $('filmpjesterug').addEventListener('click', () => {
+    if (filmViaKlik) { filmViaKlik = false; history.back(); }
+    else { history.replaceState(null, '', location.pathname + location.search); route(); }
+  });
   $('terug').addEventListener('click', () => {
     if (viaKlik) { viaKlik = false; history.back(); }
     else { history.replaceState(null, '', location.pathname + location.search); route(); }

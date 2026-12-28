@@ -562,6 +562,25 @@ const Wereld = (() => {
     c.restore(); c = vorig;
   }
 
+  function beeldje(canvas, thema, f = .6) {
+    const T = THEMA[thema];
+    if (!T) return;
+    canvas.width = 130; canvas.height = 96;
+    const v = { W, V, H, G, S, cam, doek, laag, knop, film, licht, luchtCache, c, beer: { ...beer } };
+    try {
+      W = V = 130; H = 96; G = 64; S = 1; cam = 0;
+      doek = canvas; laag = maak(130, 96); knop = { style: {} };
+      film = { thema, f, uur: T.nacht ? 21.5 : 12, klok: 9, zicht: 1 };
+      luchtSleutel = ''; beer.sprong = -9; beer.hartjes = [];
+      teken(0);
+    } finally {
+      ({ W, V, H, G, S, cam, doek, laag, knop, film, licht, luchtCache, c } = v);
+      Object.assign(beer, v.beer);
+      luchtSleutel = '';
+      canvas.style.left = canvas.style.visibility = '';
+    }
+  }
+
   const hulp = { r, disk, sprite, hart, rnd, heuvels, schrijf, breed, grond, boom, bloem, ballon, vlinder, vuurwerk, lampjes, koppel, figuur, gloed: (...l) => licht.push(...l), get W() { return W; }, get H() { return H; }, get G() { return G; } };
-  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; }, voegToe: maak => Object.assign(THEMA, maak(hulp)) };
+  return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; }, voegToe: maak => Object.assign(THEMA, maak(hulp)), beeldje };
 })();
