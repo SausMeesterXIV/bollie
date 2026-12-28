@@ -239,8 +239,7 @@ Wereld.voegToe(h => {
         r(sx, G - 7, 4, 11, '#782b34'); r(sx + 1, G - 7, 3, 2, '#c95d67');
         r(sx + 36, G - 7, 4, 11, '#782b34'); r(sx + 36, G - 7, 3, 2, '#c95d67');
         r(sx + 2, G + 4, 2, 3, '#4a2c18'); r(sx + 36, G + 4, 2, 3, '#4a2c18');
-        // Knuffelhondje op haar schoot, daarna warme mok bij haar en bordje koekjes bij hem
-        hondje(cx - 20, G - 7, t);
+        // Warme mok bij haar en bordje koekjes bij hem
         r(cx - 9, G - 6, 3, 3, '#fff'); r(cx - 8, G - 6, 1, 1, '#4f2d16');
         const st = (t * .8) % 1; r(cx - 8 + Math.round(Math.sin(st * 6)), G - 7 - Math.round(st * 4), 1, 1, `rgba(255,255,255,${.8 * (1 - st)})`);
         const bx = Math.round(px) - (loop ? 4 : 3), by = loop ? G - 4 : G - 5;
@@ -332,12 +331,11 @@ Wereld.voegToe(h => {
           r(tx + 5, G - 11, 2, 2, '#ffd23f'); hart(tx + 3, G - 16, '#ff4d6d');
           if (Math.floor(t * 4) % 2) r(tx + 4, G - 15, 1, 1, '#fff');
         });
-        // Juichend koppel met baret op x ≈ W * .62 en knuffelhondje rechts op het gras
+        // Juichend koppel met baret op x ≈ W * .62
         gloed(() => {
           const wip = Math.floor(t * 2.4) % 2, kx = Math.round(W * .62), ky = G + 12;
           figuur('lang', kx, ky - 20 + 1 - wip, { hoed: 'baret', armen: 'hoog' });
           figuur('kort', kx + 12, ky - 21 + wip);
-          hondje(kx + 26, ky - 12, t, { warm: false });
           const hf = (t * .4) % 1;
           hart(kx + 9 + Math.round(Math.sin(hf * 6) * 2), ky - 26 - Math.round(hf * 14), hf < .8 ? '#ff4d6d' : '#ff9fb0');
         });
