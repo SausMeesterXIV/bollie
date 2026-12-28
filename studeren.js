@@ -1,7 +1,18 @@
 // Tweede pixelfilm: studeren. Voegt de vijf studeerscenes toe aan Wereld.
 Wereld.voegToe(h => {
-  const { r, disk, hart, rnd, heuvels, schrijf, breed, grond, boom, vuurwerk, lampjes, figuur, gloed } = h;
+  const { r, disk, sprite, hart, rnd, heuvels, schrijf, breed, grond, boom, vuurwerk, lampjes, figuur, gloed } = h;
   const klem = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  // Zittende warmteknuffel-puppy (12x12) met hangende oren, lichte snuit en optionele warmtewolkjes
+  const HONDJE = ['...oooooo...', '.oobbbbbboo.', 'oddbbbbbbddo', 'oddbkbbkbddo', 'oddbllllbddo', 'oddblkklbddo', '.oobllllboo.', '..obbbbbbo..', '.obbllllbbo.', '.obbllllbbo.', '.obbobbobbo.', '..ooo..ooo..'];
+  const HP = { o: '#5a3a22', d: '#8f5f38', b: '#ecd2a4', l: '#fff5e0', k: '#22120a' };
+  function hondje(x, y, t, { warm = true } = {}) {
+    sprite(HONDJE, HP, Math.round(x), Math.round(y));
+    if (warm) for (let i = 0; i < 2; i++) {
+      const p = (t * .65 + i * .5) % 1, wx = Math.round(x) + 4 + i * 3 + Math.round(Math.sin(p * 7 + i * 2));
+      r(wx, Math.round(y) - 1 - Math.round(p * 5), 1, 2, `rgba(255,180,100,${(.55 * (1 - p)).toFixed(2)})`);
+    }
+  }
 
   // Liggend boek van 4 px hoog met rug, bladzijden en hooglicht
   function boek(x, y, w, kleur) {
@@ -11,8 +22,8 @@ Wereld.voegToe(h => {
     r(x + 3, y + 1, 1, 2, '#c4b49a');
   }
 
-  // Gezellige studeer- of woonkamer; avond schakelt licht en raamhemel om
-  function kamer(t, avond) {
+  // Gezellige studeer- of woonkamer; avond en regen bepalen licht en raamhemel
+  function kamer(t, avond, regen) {
     const W = h.W, H = h.H, G = h.G, cx = Math.round(W / 2);
     // Behang met subtiel streepje; bovenste 40 px blijven rustig voor tekst
     r(0, 0, W, G, avond ? '#5c4a64' : '#7fb8b4');
@@ -34,7 +45,17 @@ Wereld.voegToe(h => {
     r(wx + 1, wy + 1, fw - 2, fh - 2, avond ? '#8d796e' : '#fff4e0');
     r(wx + 2, wy + 2, fw - 4, fh - 4, avond ? '#17224d' : '#6bc8ff');
     r(wx + 2, wy + 13, fw - 4, fh - 15, avond ? '#2c3d75' : '#bdeaff');
-    if (avond) {
+    if (regen) {
+      for (let i = 0; i < 12; i++) {
+        const rx = wx + 3 + Math.floor(rnd(i * 3 + 1) * (fw - 6));
+        const ry = wy + 2 + Math.floor(((rnd(i + 7) + t * (1.3 + rnd(i) * .5)) % 1) * (fh - 6));
+        r(rx, ry, 1, 2, 'rgba(145,210,255,.65)');
+      }
+      for (let i = 0; i < 4; i++) {
+        const dx = wx + 4 + i * 4 + (i > 1 ? 2 : 0), dy = wy + 3 + Math.floor(((rnd(i + 30) + t * .25) % 1) * (fh - 6));
+        r(dx, dy, 1, 1, '#bfe6ff');
+      }
+    } else if (avond) {
       disk(wx + 17, wy + 6, 2, '#f7f0cf'); r(wx + 16, wy + 6, 1, 1, '#d9cfa3');
       for (const [sx, sy, f] of [[5, 6, 0], [10, 9, 2], [7, 15, 4]]) if (Math.sin(t * 2 + f) > -.4) r(wx + sx, wy + sy, 1, 1, '#fff6c9');
     } else {
@@ -121,31 +142,26 @@ Wereld.voegToe(h => {
   }
 
   return {
-    // 1. Ochtend: zonnig bureau, net stapeltje boeken, vrolijk studeren
+    // 1. Rustige regenachtige avond: warm lamplicht, net stapeltje boeken en knuffelhondje
     st_start: {
       stil: true,
       midden: () => [Math.round(h.W / 2), h.G - 2],
       beer: () => ({ x: Math.round(h.W / 2) + 25, y: h.G - 14, hoed: 'geen' }),
       teken(t) {
         const G = h.G, cx = Math.round(h.W / 2), dy = G + 2;
-        kamer(t, false);
-        // Zonnestraal door het raam
-        for (let j = 0; j < 52; j++) r(cx - 50 + Math.round(j * .55), G - 54 + j, 18, 1, 'rgba(255,248,185,.13)');
-        const wip = Math.floor(t * 2.5) % 2;
+        kamer(t, true, true);
+        const wip = Math.floor(t * 1.2) % 2;
         figuur('lang', cx - 6, G - 14 + wip);
-        bureau(cx, G, t, false);
-        // Gekleurde markeerstiften en schrijvend potlood
-        r(cx - 24, dy - 1, 4, 1, '#ff5f8f'); r(cx - 23, dy - 2, 4, 1, '#6bc8ff'); r(cx - 22, dy - 3, 4, 1, '#ffd23f');
+        bureau(cx, G, t, true);
+        hondje(cx - 27, dy - 12, t);
+        // Schrijvend potlood en net stapeltje van 3 boeken rechts op het bureau
         const px = cx + 1 + Math.round(Math.sin(t * 10) * 2);
         r(px, dy - 3, 1, 2, '#ffd23f'); r(px, dy - 4, 1, 1, '#f2c4a0');
-        // Net stapeltje van 3 boeken rechts op het bureau
         for (const [i, k] of ['#d8344a', '#3f80c8', '#48a868'].entries()) boek(cx + 13, dy - 4 - i * 4, 11, k);
-        // Af en toe een geel vonkje
-        if ((t * 1.1) % 2.8 < .55) { const sx = cx + 8, sy = G - 17; r(sx, sy - 1, 1, 3, '#ffe46b'); r(sx - 1, sy, 3, 1, '#ffe46b'); r(sx, sy, 1, 1, '#fff'); }
       }
     },
 
-    // 2. Avond: boekenstapels groeien boven haar hoofd uit, beer rijst mee
+    // 2. Avond: boekenstapels groeien boven haar hoofd uit, hondje en beer rijzen mee
     st_stapel: {
       stil: true,
       midden: () => [Math.round(h.W / 2), h.G - 2],
@@ -160,7 +176,7 @@ Wereld.voegToe(h => {
       },
       teken(t, f) {
         const G = h.G, cx = Math.round(h.W / 2), dy = G + 2;
-        kamer(t, true);
+        kamer(t, true, true);
         figuur('lang', cx - 6, G - 14 + (Math.floor(t * 4) % 2 && f > .5 ? 1 : 0));
         bureau(cx, G, t, true);
         const kl = ['#d8344a', '#3f80c8', '#48a868', '#9b6be0', '#e07834', '#d99a12'];
@@ -171,13 +187,20 @@ Wereld.voegToe(h => {
           const v = u < .72 ? (u / .72) ** 2 : 1 - Math.sin((u - .72) / .28 * Math.PI) * .12;
           boek(i % 2 ? cx + 13 : cx - 26, Math.round(startY + (doelY - startY) * v), 13, kl[(i * 5) % kl.length]);
         }
-        // Zweetdruppel en ? / ! naast haar hoofd
+        // Knuffelhondje rijst mee op de linker boekenstapel
+        let links = 0, hopL = 0;
+        for (let k = 0; k < 6; k++) {
+          const u = klem((f - k * 2 * .06) / .14, 0, 1);
+          if (u >= .72) { links++; if (u < 1) hopL = -Math.round(Math.sin((u - .72) / .28 * Math.PI) * 3); }
+        }
+        hondje(cx - 25, dy - links * 4 - 12 + hopL, t);
+        // Zweetdruppel en ? / ! naast haar hoofd (vrij van het hondje)
         const zy = G - 12 + Math.floor(t * 4) % 3;
         r(cx + 7, zy, 2, 2, '#6bc8ff'); r(cx + 7, zy - 1, 1, 1, '#bdeaff'); r(cx + 8, zy, 1, 1, '#fff');
         const fase = (t * 1.4) % 2;
         if (fase % 1 < .75) {
           const teken = fase < 1 ? '?' : '!', ty = G - 23 - Math.round(Math.sin((fase % 1) / .75 * Math.PI) * 3);
-          gloed(() => schrijf(teken, cx - 10, ty, '#ffe46b'));
+          gloed(() => schrijf(teken, cx - 9, ty, '#ffe46b'));
         }
       }
     },
@@ -216,7 +239,8 @@ Wereld.voegToe(h => {
         r(sx, G - 7, 4, 11, '#782b34'); r(sx + 1, G - 7, 3, 2, '#c95d67');
         r(sx + 36, G - 7, 4, 11, '#782b34'); r(sx + 36, G - 7, 3, 2, '#c95d67');
         r(sx + 2, G + 4, 2, 3, '#4a2c18'); r(sx + 36, G + 4, 2, 3, '#4a2c18');
-        // Warme mok bij haar en bordje koekjes bij hem
+        // Knuffelhondje op haar schoot, daarna warme mok bij haar en bordje koekjes bij hem
+        hondje(cx - 20, G - 7, t);
         r(cx - 9, G - 6, 3, 3, '#fff'); r(cx - 8, G - 6, 1, 1, '#4f2d16');
         const st = (t * .8) % 1; r(cx - 8 + Math.round(Math.sin(st * 6)), G - 7 - Math.round(st * 4), 1, 1, `rgba(255,255,255,${.8 * (1 - st)})`);
         const bx = Math.round(px) - (loop ? 4 : 3), by = loop ? G - 4 : G - 5;
@@ -308,11 +332,12 @@ Wereld.voegToe(h => {
           r(tx + 5, G - 11, 2, 2, '#ffd23f'); hart(tx + 3, G - 16, '#ff4d6d');
           if (Math.floor(t * 4) % 2) r(tx + 4, G - 15, 1, 1, '#fff');
         });
-        // Juichend koppel met baret op x ≈ W * .62
+        // Juichend koppel met baret op x ≈ W * .62 en knuffelhondje rechts op het gras
         gloed(() => {
           const wip = Math.floor(t * 2.4) % 2, kx = Math.round(W * .62), ky = G + 12;
           figuur('lang', kx, ky - 20 + 1 - wip, { hoed: 'baret', armen: 'hoog' });
           figuur('kort', kx + 12, ky - 21 + wip);
+          hondje(kx + 26, ky - 12, t, { warm: false });
           const hf = (t * .4) % 1;
           hart(kx + 9 + Math.round(Math.sin(hf * 6) * 2), ky - 26 - Math.round(hf * 14), hf < .8 ? '#ff4d6d' : '#ff9fb0');
         });

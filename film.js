@@ -19,7 +19,7 @@ const Film = (() => {
     },
     studeren: {
       loop: 'C F | C G | Am F | F C | F G | C F G C'.split(/[ |]+/),
-      sfeer: m => m < 1 ? 'intro' : m < 4 ? 'vol' : m < 6 ? 'spook' : m < 8 ? 'zacht' : m < 13 ? 'vol' : 'slot',
+      sfeer: m => m < 2 ? 'intro' : m < 4 ? 'zacht' : m < 6 ? 'klok' : m < 8 ? 'zacht' : m < 13 ? 'vol' : 'slot',
       montage: [],
       slot: 'st_feest'
     }
