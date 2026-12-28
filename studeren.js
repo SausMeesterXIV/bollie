@@ -239,7 +239,8 @@ Wereld.voegToe(h => {
         r(sx, G - 7, 4, 11, '#782b34'); r(sx + 1, G - 7, 3, 2, '#c95d67');
         r(sx + 36, G - 7, 4, 11, '#782b34'); r(sx + 36, G - 7, 3, 2, '#c95d67');
         r(sx + 2, G + 4, 2, 3, '#4a2c18'); r(sx + 36, G + 4, 2, 3, '#4a2c18');
-        // Warme mok bij haar en bordje koekjes bij hem
+        // Knuffelhondje op haar schoot, daarna warme mok bij haar en bordje koekjes bij hem
+        hondje(cx - 20, G - 7, t);
         r(cx - 9, G - 6, 3, 3, '#fff'); r(cx - 8, G - 6, 1, 1, '#4f2d16');
         const st = (t * .8) % 1; r(cx - 8 + Math.round(Math.sin(st * 6)), G - 7 - Math.round(st * 4), 1, 1, `rgba(255,255,255,${.8 * (1 - st)})`);
         const bx = Math.round(px) - (loop ? 4 : 3), by = loop ? G - 4 : G - 5;
