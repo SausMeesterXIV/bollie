@@ -169,9 +169,10 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=11"></script>
+<script src="wereld.js?v=12"></script>
 <script src="studeren.js?v=2"></script>
-<script src="film.js?v=4"></script>
+<script src="reis.js?v=1"></script>
+<script src="film.js?v=5"></script>
 <script>
   const ITER = 600000; // zelfde getal als in publiceer.mjs
   const $ = id => document.getElementById(id);
@@ -252,6 +253,7 @@
 
   function toonDeur(melding = '') {
     $('deur').hidden = false; $('thuis').hidden = true; $('filmpjes').hidden = true; $('nieuwtje').hidden = true;
+    document.title = 'Bollie';
     meld(melding);
   }
 
@@ -302,6 +304,7 @@
     const gemeld = new Set((bewaar.get('gemeld') || '').split(',').filter(Boolean));
     if (!location.hash && (teMelden.some(id => !gemeld.has(id)) || new URLSearchParams(location.search).has('film'))) {
       $('nieuwtje').hidden = false;
+      document.title = '🎁 Psst... iets nieuws!';
       $('nieuwtjeknop').focus({ focusVisible: false });
     }
   }
@@ -409,6 +412,7 @@
   function sluitNieuwtje() {
     if ($('nieuwtje').hidden) return;
     $('nieuwtje').hidden = true;
+    document.title = 'Bollie';
     const gemeld = new Set((bewaar.get('gemeld') || '').split(',').filter(Boolean));
     for (const id of teMelden) gemeld.add(id);
     bewaar.set('gemeld', [...gemeld].join(','));
@@ -457,6 +461,36 @@
     }
     $('openBtn').disabled = false;
   });
+
+  // Kijk af en toe of er iets nieuws online staat, en ververs pas op een rustig moment
+  let versie = null, verversen = false, kijkt = false;
+  async function kijkNieuw() {
+    if (kijkt) return;
+    kijkt = true;
+    try {
+      const [r, kastBytes] = await Promise.all([fetch(location.pathname, { cache: 'no-cache' }), haal('kast')]);
+      if (!r.ok) return;
+      const html = await r.text();
+      const nieuw = html + b64.naar(await crypto.subtle.digest('SHA-256', kastBytes));
+      if (versie === null) { versie = nieuw; return; }
+      if (nieuw !== versie) { versie = nieuw; verversen = true; probeerVerversen(); }
+    } catch {} finally { kijkt = false; }
+  }
+  function probeerVerversen() {
+    if (!verversen) return;
+    if (!($('film').hidden && $('venster').hidden && $('woord').value === '' && !$('openBtn').disabled && [...pakjes.values()].every(p => !p.bezig))) return;
+    let laatst = 0;
+    try { laatst = Number(sessionStorage.getItem('bollie-ververst')) || 0; } catch {}
+    if (laatst && Date.now() - laatst < 300000) return;
+    try { sessionStorage.setItem('bollie-ververst', String(Date.now())); } catch {}
+    location.reload();
+  }
+  kijkNieuw();
+  setInterval(kijkNieuw, 120000);
+  setInterval(probeerVerversen, 5000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) kijkNieuw(); });
+  addEventListener('online', kijkNieuw);
+  addEventListener('pageshow', kijkNieuw);
 
   Wereld.start();
   (async () => {
