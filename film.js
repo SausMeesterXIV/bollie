@@ -4,7 +4,8 @@ const Film = (() => {
   const UUR = {
     nieuwjaar: [23, 23.5], winter: [8, 12], valentijn: [17, 20.2], lente: [7.5, 12], pasen: [10, 14], zomer: [16, 20.4], herfst: [15, 19.5], verjaardag: [12, 16], halloween: [22, 23], jubileum: [18.6, 20.6], sinterklaas: [21, 22], kerst: [17.5, 21],
     st_start: [12, 12.5], st_stapel: [12, 12.5], st_pauze: [12, 12.5], st_berg: [14, 17], st_feest: [21, 22],
-    rs_druk: [10, 11], rs_koffer: [9, 10], rs_regen: [13, 14], rs_nat: [13, 14], rs_zee: [11, 14], rs_koe: [10, 13], rs_berg: [22, 23], rs_deur: [19.5, 20.5], rs_samen: [20.5, 21.5], rs_kus: [21.5, 22], rs_heli: [21, 21.5]
+    rs_druk: [10, 11], rs_koffer: [9, 10], rs_regen: [13, 14], rs_nat: [13, 14], rs_zee: [11, 14], rs_koe: [10, 13], rs_berg: [22, 23], rs_deur: [19.5, 20.5], rs_samen: [20.5, 21.5], rs_kus: [21.5, 22], rs_heli: [21, 21.5],
+    gm_zon: [12, 12], gm_film: [12, 12], gm_tv: [12, 12], gm_slaap: [12, 12], gm_duif: [11, 13], gm_kalender: [12, 12], gm_ballon: [12, 12], gm_brief: [12, 12]
   };
   const KLOK = { nieuwjaar: 7, sinterklaas: 3, kerst: 21, zomer: 9 }; // begin van de animatie, zodat slee en boot in beeld komen
 
@@ -31,6 +32,9 @@ const Film = (() => {
       slot: 'rs_samen'
     }
   };
+  // Zelfde muziek als de studeerfilm: helemaal, dan nog eens, met hetzelfde slot. Bij "Einde" (-1) is het stil.
+  const STUDEERMATEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, -1, 10, 11, 12, 13];
+  STIJL.morgen = { loop: STUDEERMATEN.map(m => STIJL.studeren.loop[Math.max(0, m)]), sfeer: m => STUDEERMATEN[m] < 0 ? 'stil' : STIJL.studeren.sfeer(STUDEERMATEN[m]), tel: STUDEERMATEN, montage: [], slot: 'gm_ballon' };
   const MELODIE = [[2, , 3, 2, 1, , 2, ,], [3, , 2, 1, 0, , 1, 2], [0, 1, 2, 3, , 3, 2, ,], [4, , 3, , 2, , , ,]];
   function partituur(stijl = 'jaar') {
     const S = STIJL[stijl] || STIJL.jaar, e = [], zet = (t, soort, n, d, v) => e.push({ t, soort, n, d, v });
@@ -41,7 +45,7 @@ const Film = (() => {
       if (s === 'klop') { zet(t0, 'bas', a[0] - 12, MAAT, .5); for (const i of [1, 2, 3]) { zet(T(i), 'kick', 0, .15, .9); zet(T(i), 'ruis', 0, .05, .3); } return; } // klop klop klop
       if (s === 'slot') { a.forEach((n, i) => zet(T(i * .5), 'klok', n + 12, 3, .6)); zet(t0, 'bas', a[0] - 12, MAAT, .8); return; }
       for (let i = 0; i < 8; i++) {
-        const mel = MELODIE[m % 4][i];
+        const mel = MELODIE[(S.tel ? S.tel[m] : m) % 4][i];
         if (s === 'opbouw') { zet(T(i), 'blok', a[i % 4] + 12 + (i > 3 ? 12 : 0), .2, .35); zet(T(i), 'ruis', 0, .06, .15 + i * .05); zet(T(i), 'bas', a[0] - 12, .25, .7); continue; }
         if (mel !== undefined) zet(T(i), s === 'klok' || s === 'zacht' || s === 'bel' ? 'klok' : 'lead', a[mel] + (s === 'spook' ? 0 : 12), s === 'klok' || s === 'zacht' ? 1.4 : .5, .55);
         zet(T(i), 'bas', a[i % 4 === 3 ? 2 : 0] - 12, .26, s === 'zacht' || s === 'klok' ? .4 : .7);
@@ -91,7 +95,7 @@ const Film = (() => {
     const erbij = (d, x) => { l.push({ van: t, d, ...x }); t += d; };
     f.intro.forEach(([klein, groot, zin]) => erbij(MAAT, { klein, groot, zin }));
     // zin2 is de clou: die vervangt de zin halverwege de scène
-    f.scenes.forEach(([thema, klein, zin, zin2, maten = 2], i) => erbij(MAAT * maten, { thema, klein, zin, zin2, soort: i % 2 ? 'blokjes' : 'iris' }));
+    f.scenes.forEach(([thema, klein, zin, zin2, maten = 2, door, bij], i) => erbij(MAAT * maten, { thema, klein, zin, zin2, door, bij, soort: i % 2 ? 'blokjes' : 'iris' }));
     // De beer alleen, klikbaar voor een kus
     if (f.kus) erbij(MAAT * 2, { thema: 'lente', groot: f.kus[0], zin: f.kus[1], soort: 'iris', alleen: true, uur: [18.7, 20.2] });
     S.montage.forEach(thema => erbij(MAAT / 6, { thema, snel: true }));
@@ -138,7 +142,7 @@ const Film = (() => {
       if (t >= totaal) { stop(); return null; }
       const s = l.findLast(x => t >= x.van) || l[0], f2 = (t - s.van) / s.d, p = t - s.van, rest = s.d - p;
       if (s !== nu) toon(s);
-      if (s.zin2 && !clou && f2 >= .52) { clou = true; const el = $('filmtekst'), q = document.createElement('p'); Wereld.tekst(q, s.zin2, { px: smal ? 2 : 4 }); el.lastElementChild.replaceWith(q); }
+      if (s.zin2 && !clou && f2 >= (s.bij || .52)) { clou = true; const el = $('filmtekst'), q = document.createElement('p'); Wereld.tekst(q, s.zin2, { px: smal ? 2 : 4 }); el.lastElementChild.replaceWith(q); }
       if (!s.thema) return { zwart: true };
       // Handje komt aangevlogen (vanaf 1,1 s) en tikt twee keer op de beer
       const TIK = [2.1, 3.2], hand = s.alleen && p > 1.1 ? { f: Math.min(1, (p - 1.1) / .8), druk: TIK.some(x => p >= x && p < x + .25) } : null;
@@ -146,12 +150,12 @@ const Film = (() => {
       const [u1, u2] = s.uur || UUR[s.thema], deel = s.slot ? (f2 + s.slot - 1) / 2 : s.snel ? .5 : f2;
       // eerste helft van het slot loopt zonder overgang door in de tweede
       const zacht = u => u * u * (3 - 2 * u);
-      let open = s.snel || s.slot === 2 ? 1 : Math.min(1, p / .5);
+      let open = s.snel || s.slot === 2 || s.door === 'in' ? 1 : Math.min(1, p / .5);
       if (s.toegift && p < 1.9) {
         const u = p / 1.9;
         open = u <= .25 ? .31 * zacht(u / .25) : u <= .60 ? .31 : .31 + .69 * zacht((u - .60) / .40);
       }
-      let dicht = s.snel || s.slot === 1 ? 1 : Math.min(1, rest / (s.slot ? 1.2 : .45));
+      let dicht = s.snel || s.slot === 1 || s.door === 'uit' ? 1 : Math.min(1, rest / (s.slot ? 1.2 : .45));
       if (s.na && rest < 2.0) {
         const u = 1 - rest / 2.0;
         dicht = u <= .55 ? 1 - .60 * zacht(u / .55) : u <= .82 ? .40 : Math.max(0, .40 * (1 - (u - .82) / .18));
@@ -159,7 +163,7 @@ const Film = (() => {
         const u = 1 - rest / 1.3;
         dicht = u <= .55 ? 1 - .64 * zacht(u / .55) : u <= .78 ? .36 : Math.max(0, .36 * (1 - (u - .78) / .22));
       }
-      return { thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen, hand };
+      return { brief: f.brief, thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen, hand };
     });
     return { stop, naar: x => { sprong += x - t; t = x; volgende = noten.findIndex(n => n.t >= x); if (volgende < 0) volgende = noten.length; }, totaal };
   }

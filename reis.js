@@ -2599,5 +2599,7 @@ Wereld.voegToe(h => {
     }
   };
 
+  // Vaste figuren voor de volgende films
+  h.reis = { walvis, dikkeKus, reuzenslak, BEER_RIJEN, BEER_PAL };
   return { rs_druk, rs_koffer, rs_nat, rs_regen, rs_zee, rs_koe, rs_berg, rs_deur, rs_samen, rs_kus, rs_heli };
 });

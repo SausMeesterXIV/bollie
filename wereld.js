@@ -581,6 +581,6 @@ const Wereld = (() => {
     }
   }
 
-  const hulp = { r, disk, sprite, hart, rnd, heuvels, schrijf, breed, grond, boom, bloem, ballon, vlinder, vuurwerk, lampjes, koppel, figuur, gloed: (...l) => licht.push(...l), zoom: (x, y, w, hh, ox, oy, s, fn) => { c.save(); c.beginPath(); c.rect(x, y, w, hh); c.clip(); c.translate(x, y); c.scale(s, s); c.translate(-ox, -oy); fn(); c.restore(); }, get W() { return W; }, get H() { return H; }, get G() { return G; } };
+  const hulp = { get brief() { return film?.brief || ''; }, den, r, disk, sprite, hart, rnd, heuvels, schrijf, breed, grond, boom, bloem, ballon, vlinder, vuurwerk, lampjes, koppel, figuur, gloed: (...l) => licht.push(...l), zoom: (x, y, w, hh, ox, oy, s, fn) => { c.save(); c.beginPath(); c.rect(x, y, w, hh); c.clip(); c.translate(x, y); c.scale(s, s); c.translate(-ox, -oy); fn(); c.restore(); }, get W() { return W; }, get H() { return H; }, get G() { return G; } };
   return { zon, kiesThema, teken, start, tekst, pakje, film: speelFilm, aai, samen, thema: () => huidig, zet: e => { extra = e || {}; if (doek) teken(0); }, pauzeer: p => { pauze = p; }, voegToe: maak => Object.assign(THEMA, maak(hulp)), beeldje };
 })();
