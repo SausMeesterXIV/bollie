@@ -16,8 +16,8 @@
   canvas { image-rendering: pixelated; }
   #wereld { position: fixed; top: 0; left: 0; }
   #beer { position: fixed; top: 0; left: 0; z-index: 3; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  #kalender { position: fixed; top: 0; left: 0; z-index: 2; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  html.film #kalender, #deur:not([hidden]) ~ #kalender, #filmpjes:not([hidden]) ~ #kalender { display: none; }
+  #kalender, #walvis { position: fixed; top: 0; left: 0; z-index: 2; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html.film :is(#kalender, #walvis), #deur:not([hidden]) ~ :is(#kalender, #walvis), #filmpjes:not([hidden]) ~ :is(#kalender, #walvis) { display: none; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .px { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
   .px canvas { display: block; }
@@ -152,6 +152,7 @@
 </main>
 
 <button id="kalender" aria-label="Scheur het blaadje van vandaag af" hidden></button>
+<button id="walvis" aria-label="Aai de walvis" hidden></button>
 
 <div id="nieuwtje" hidden>
   <div id="nieuwtjekader">
@@ -173,7 +174,7 @@
 
 <div id="venster" hidden><button id="terug" data-px="← Terug"></button></div>
 
-<script src="wereld.js?v=15"></script>
+<script src="wereld.js?v=16"></script>
 <script src="studeren.js?v=2"></script>
 <script src="reis.js?v=2"></script>
 <script src="morgen.js?v=1"></script>

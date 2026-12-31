@@ -455,22 +455,22 @@ const Wereld = (() => {
   /* ---------- Scheurkalender met de walvis: één blaadje per dag ---------- */
   const WALVIS = ['......bbbbbbbb......', '....bbllhhhhllbb....', '...bllllllllllllb...', '..bllllllllllllllb..', '..bllllllllllllllb..', '.bllllkllllllkllllb.', '.bllllkllllllkllllb.', '.bllppllmllmllppllb.', '.blllllllmmlllllllb.', 'bbllbbwwwwwwwwbbllbb', 'bllbbwwwwwwwwwwbbllb', '.bb.bwwwwwwwwwwb.bb.', '....bbwwwwwwwwbb....', '......bbbbbbbb......'];
   const WP = { b: '#3d6da6', l: '#6ca2de', h: '#8ec2f5', w: '#d8ecff', p: '#ff8fb8', m: '#1c2f54', k: '#161b2e' };
-  // Verkleedkleren: [achter de walvis, ervoor]
+  // Verkleedkleren: [achter de walvis, ervoor, hoofddeksel dat mee omhoog gaat als hij spuit]
   const PAK = {
-    nieuwjaar: [, () => { r(4, 0, 12, 1, '#12142a'); r(6, -7, 8, 7, '#232742'); r(6, -7, 8, 1, '#4a5080'); r(6, -2, 8, 2, '#ffd23f'); r(6, 9, 3, 3, '#ffd23f'); r(11, 9, 3, 3, '#ffd23f'); r(9, 10, 2, 1, '#d99a12'); }],
-    winter: [, () => { r(5, -2, 10, 3, '#3fa85a'); r(6, -4, 8, 2, '#3fa85a'); for (let i = 0; i < 4; i++) r(6 + i * 2, -3, 1, 2, '#8adf96'); r(4, 0, 12, 2, '#fff'); r(8, -7, 4, 3, '#fff'); r(1, 3, 3, 4, '#ff9f3f'); r(16, 3, 3, 4, '#ff9f3f'); }],
-    valentijn: [() => { for (const d of [-1, 1]) { const x = d < 0 ? -5 : 18; r(x, 2, 7, 3, '#fff'); r(x + (d < 0 ? 1 : 0), 5, 6, 2, '#ffe3ec'); r(x + (d < 0 ? 3 : 0), 7, 4, 2, '#fff'); } }, () => { r(6, -4, 8, 1, '#ffd23f'); r(5, -3, 1, 1, '#ffd23f'); r(14, -3, 1, 1, '#ffd23f'); r(6, -2, 8, 1, '#d99a12'); hart(8, 9, '#ff2e55'); }],
-    lente: [() => { r(-3, 4, 5, 4, '#e8f6ff'); r(18, 4, 5, 4, '#e8f6ff'); r(-2, 3, 3, 1, '#e8f6ff'); r(19, 3, 3, 1, '#e8f6ff'); }, () => { r(4, 9, 12, 1, '#ffd23f'); r(4, 10, 12, 1, '#2b2b3b'); r(4, 11, 12, 1, '#ffd23f'); r(5, 12, 10, 1, '#2b2b3b'); r(6, 1, 8, 1, '#ffd23f'); r(6, -2, 1, 3, '#2b2b3b'); r(13, -2, 1, 3, '#2b2b3b'); r(5, -4, 2, 2, '#ffd23f'); r(13, -4, 2, 2, '#ffd23f'); }],
-    pasen: [, () => { r(2, 10, 16, 4, '#fff6dc'); r(4, 14, 12, 1, '#e8d5a8'); for (let i = 0; i < 4; i++) { r(2 + i * 4, 9, 2, 1, '#fff6dc'); r(3 + i * 4, 12, 2, 1, ['#ff7fb0', '#6bc8ff', '#ffd23f', '#b98aff'][i]); } r(6, -3, 8, 1, '#fff6dc'); r(5, -2, 10, 2, '#fff6dc'); for (let i = 0; i < 3; i++) r(5 + i * 4, 0, 2, 1, '#fff6dc'); r(9, -2, 2, 1, '#ff7fb0'); }],
+    nieuwjaar: [, () => { r(6, 9, 3, 3, '#ffd23f'); r(11, 9, 3, 3, '#ffd23f'); r(9, 10, 2, 1, '#d99a12'); }, () => { r(4, 0, 12, 1, '#12142a'); r(6, -7, 8, 7, '#232742'); r(6, -7, 8, 1, '#4a5080'); r(6, -2, 8, 2, '#ffd23f'); }],
+    winter: [, () => { r(1, 3, 3, 4, '#ff9f3f'); r(16, 3, 3, 4, '#ff9f3f'); }, () => { r(5, -2, 10, 3, '#3fa85a'); r(6, -4, 8, 2, '#3fa85a'); for (let i = 0; i < 4; i++) r(6 + i * 2, -3, 1, 2, '#8adf96'); r(4, 0, 12, 2, '#fff'); r(8, -7, 4, 3, '#fff'); }],
+    valentijn: [() => { for (const d of [-1, 1]) { const x = d < 0 ? -5 : 18; r(x, 2, 7, 3, '#fff'); r(x + (d < 0 ? 1 : 0), 5, 6, 2, '#ffe3ec'); r(x + (d < 0 ? 3 : 0), 7, 4, 2, '#fff'); } }, () => { hart(8, 9, '#ff2e55'); }, () => { r(6, -4, 8, 1, '#ffd23f'); r(5, -3, 1, 1, '#ffd23f'); r(14, -3, 1, 1, '#ffd23f'); r(6, -2, 8, 1, '#d99a12'); }],
+    lente: [() => { r(-3, 4, 5, 4, '#e8f6ff'); r(18, 4, 5, 4, '#e8f6ff'); r(-2, 3, 3, 1, '#e8f6ff'); r(19, 3, 3, 1, '#e8f6ff'); }, () => { r(4, 9, 12, 1, '#ffd23f'); r(4, 10, 12, 1, '#2b2b3b'); r(4, 11, 12, 1, '#ffd23f'); r(5, 12, 10, 1, '#2b2b3b'); }, () => { r(6, 1, 8, 1, '#ffd23f'); r(6, -2, 1, 3, '#2b2b3b'); r(13, -2, 1, 3, '#2b2b3b'); r(5, -4, 2, 2, '#ffd23f'); r(13, -4, 2, 2, '#ffd23f'); }],
+    pasen: [, () => { r(2, 10, 16, 4, '#fff6dc'); r(4, 14, 12, 1, '#e8d5a8'); for (let i = 0; i < 4; i++) { r(2 + i * 4, 9, 2, 1, '#fff6dc'); r(3 + i * 4, 12, 2, 1, ['#ff7fb0', '#6bc8ff', '#ffd23f', '#b98aff'][i]); } }, () => { r(6, -3, 8, 1, '#fff6dc'); r(5, -2, 10, 2, '#fff6dc'); for (let i = 0; i < 3; i++) r(5 + i * 4, 0, 2, 1, '#fff6dc'); r(9, -2, 2, 1, '#ff7fb0'); }],
     zomer: [, () => { r(3, 4, 14, 4, '#ff9f3f'); r(4, 5, 5, 2, '#bff0ff'); r(11, 5, 5, 2, '#bff0ff'); r(6, 5, 1, 2, '#161b2e'); r(13, 5, 1, 2, '#161b2e'); r(0, -4, 2, 10, '#ff5f6f'); r(0, -4, 2, 2, '#fff'); r(0, 10, 20, 3, '#ff5f6f'); for (let i = 0; i < 3; i++) r(2 + i * 7, 10, 3, 3, '#fff'); }],
-    herfst: [, () => { r(1, 1, 18, 2, '#e8b52e'); r(4, -3, 12, 4, '#ffd23f'); r(5, -4, 10, 1, '#ffe887'); r(4, 0, 12, 1, '#d99a12'); r(4, 9, 12, 4, '#ffd23f'); r(6, 13, 8, 1, '#d99a12'); r(9, 9, 1, 4, '#d99a12'); r(11, 10, 1, 1, '#8a5a12'); r(11, 12, 1, 1, '#8a5a12'); }],
-    verjaardag: [, t => { r(5, -2, 10, 3, '#a8682f'); for (let i = 0; i < 5; i++) r(5 + i * 2, -2, 1, 3, '#e0a562'); r(4, -4, 12, 2, '#ff9fc0'); r(6, -6, 8, 2, '#ffd9e6'); r(5, -4, 1, 1, '#6bc8ff'); r(9, -5, 1, 1, '#ffd23f'); r(13, -4, 1, 1, '#8ae08a'); r(9, -10, 2, 4, '#6bc8ff'); r(9, -12 - Math.floor(t * 6) % 2, 2, 2, '#ffb03a'); }],
+    herfst: [, () => { r(4, 9, 12, 4, '#ffd23f'); r(6, 13, 8, 1, '#d99a12'); r(9, 9, 1, 4, '#d99a12'); r(11, 10, 1, 1, '#8a5a12'); r(11, 12, 1, 1, '#8a5a12'); }, () => { r(1, 1, 18, 2, '#e8b52e'); r(4, -3, 12, 4, '#ffd23f'); r(5, -4, 10, 1, '#ffe887'); r(4, 0, 12, 1, '#d99a12'); }],
+    verjaardag: [, , t => { r(5, -2, 10, 3, '#a8682f'); for (let i = 0; i < 5; i++) r(5 + i * 2, -2, 1, 3, '#e0a562'); r(4, -4, 12, 2, '#ff9fc0'); r(6, -6, 8, 2, '#ffd9e6'); r(5, -4, 1, 1, '#6bc8ff'); r(9, -5, 1, 1, '#ffd23f'); r(13, -4, 1, 1, '#8ae08a'); r(9, -10, 2, 4, '#6bc8ff'); r(9, -12 - Math.floor(t * 6) % 2, 2, 2, '#ffb03a'); }],
     halloween: [() => { r(-2, 4, 24, 10, '#1a1026'); r(-3, 1, 5, 6, '#1a1026'); r(18, 1, 5, 6, '#1a1026'); r(-1, 3, 3, 9, '#b3202c'); r(18, 3, 3, 9, '#b3202c'); }, () => { r(8, 9, 1, 2, '#fff'); r(11, 9, 1, 2, '#fff'); r(6, 0, 8, 1, '#1a1026'); r(5, 1, 10, 1, '#1a1026'); r(9, 2, 2, 2, '#1a1026'); }],
-    jubileum: [() => { r(-1, 7, 22, 7, '#b3202c'); r(-2, 11, 24, 3, '#d8344a'); }, () => { r(5, -2, 10, 3, '#ffd23f'); for (const x of [5, 9, 13]) r(x, -5, 2, 3, '#ffd23f'); r(5, 0, 10, 1, '#d99a12'); r(9, -1, 2, 1, '#ff2e55'); r(4, 9, 12, 1, '#fff'); r(6, 9, 1, 1, '#2b2b3b'); r(12, 9, 1, 1, '#2b2b3b'); }],
-    sinterklaas: [, () => { r(4, -1, 12, 2, '#7a3fc0'); r(3, -4, 13, 3, '#8f52d8'); r(5, -5, 9, 1, '#8f52d8'); r(4, 0, 12, 1, '#ffd23f'); r(15, -8, 2, 6, '#ff5f6f'); r(16, -9, 2, 4, '#ff8f9a'); for (let i = 0; i < 6; i++) r(4 + i * 2, 9 + i % 2, 2, 2, '#fff'); }],
-    kerst: [() => { for (const d of [-1, 1]) { const x = d < 0 ? 5 : 13; r(x, -7, 2, 8, '#8a5a34'); r(x + d * 3, -6, 2, 3, '#8a5a34'); r(x + (d < 0 ? -2 : 1), -4, 3, 2, '#8a5a34'); } }, t => { r(8, 6, 4, 3, '#e0304a'); r(8, 6, 1, 1, '#ffb0b8'); r(4, 9, 12, 1, '#2f9f4a'); r(9, 10, 2, 2, Math.floor(t * 2) % 2 ? '#ffe46b' : '#ffd23f'); }]
+    jubileum: [() => { r(-1, 7, 22, 7, '#b3202c'); r(-2, 11, 24, 3, '#d8344a'); }, () => { r(4, 9, 12, 1, '#fff'); r(6, 9, 1, 1, '#2b2b3b'); r(12, 9, 1, 1, '#2b2b3b'); }, () => { r(5, -2, 10, 3, '#ffd23f'); for (const x of [5, 9, 13]) r(x, -5, 2, 3, '#ffd23f'); r(5, 0, 10, 1, '#d99a12'); r(9, -1, 2, 1, '#ff2e55'); }],
+    sinterklaas: [, () => { for (let i = 0; i < 6; i++) r(4 + i * 2, 9 + i % 2, 2, 2, '#fff'); }, () => { r(4, -1, 12, 2, '#7a3fc0'); r(3, -4, 13, 3, '#8f52d8'); r(5, -5, 9, 1, '#8f52d8'); r(4, 0, 12, 1, '#ffd23f'); r(15, -8, 2, 6, '#ff5f6f'); r(16, -9, 2, 4, '#ff8f9a'); }],
+    kerst: [, t => { r(8, 6, 4, 3, '#e0304a'); r(8, 6, 1, 1, '#ffb0b8'); r(4, 9, 12, 1, '#2f9f4a'); r(9, 10, 2, 2, Math.floor(t * 2) % 2 ? '#ffe46b' : '#ffd23f'); }, () => { r(5, 0, 10, 1, '#d8232f'); for (const d of [-1, 1]) { const x = d < 0 ? 5 : 13; r(x, -7, 2, 8, '#8a5a34'); r(x + d * 3, -6, 2, 3, '#8a5a34'); r(x + (d < 0 ? -2 : 1), -4, 3, 2, '#8a5a34'); } }]
   };
-  const kal = { tik: -9, soort: '', van: 0, dag: null, winkel: { lees: () => null, schrijf: () => {} }, knop: null };
+  const kal = { tik: -9, spuit: -9, walvis: null, soort: '', van: 0, dag: null, winkel: { lees: () => null, schrijf: () => {} }, knop: null };
   const kalX = () => W - (breed() ? 70 : 51);
   // Welk blaadje hangt er? Wie nog nooit scheurde, begint met het blaadje van gisteren.
   function kalStand() {
@@ -483,6 +483,15 @@ const Wereld = (() => {
     const s = kalStand(); if (!s) return; kal.tik = klok;
     if (s.nieuw) { kal.soort = 'scheur'; kal.van = kal.dag; kal.dag = s.n; kal.winkel.schrijf(s.n); } else kal.soort = 'nee';
     if (rustig) { kal.tik = klok - 9; teken(0); }
+  }
+  // Tik op de walvis: waterstraal met een hartje, en zijn hoofddeksel danst er nog boven
+  function kalSpuit() {
+    if (klok - kal.spuit < 3) return; if (kal.soort === 'nee') kal.soort = '';
+    kal.spuit = klok; if (rustig) { kal.spuit = klok - 1; teken(0); setTimeout(() => { kal.spuit = klok - 9; teken(0); }, 2500); }
+  }
+  function kalStraal(x, y, h, b) {
+    for (let j = 0; j < h; j++) { const br = j > h - 4 ? 4 : j < 2 ? 2 : 3 + (j + Math.floor(b * 12)) % 2 % 2, k = (j + Math.floor(b * 14)) % 4; r(x - (br >> 1), y - 1 - j, br, 1, k ? '#8fd0ff' : '#e6f7ff'); }
+    if (h > 4) for (let i = 0; i < 12; i++) { const p = (b * 1.5 + i / 12) % 1, d = i % 2 ? 1 : -1; r(x + d * (2 + p * (5 + rnd(i) * 5)), y - h - Math.sin(p * 2.2) * 3 + p * p * (h + 8), 1, p < .6 ? 2 : 1, i % 3 ? '#8fd0ff' : '#e6f7ff'); }
   }
   // Per thema: lijst, lijst donker, kop, kop licht, papier, inkt, tweede inkt, motiefje (5x5) met zijn kleuren
   const KP = {
@@ -539,16 +548,18 @@ const Wereld = (() => {
   }
   let kalLaag = null;
   function tekenKalender(naam, t, donker) {
-    const s = film ? null : kalStand(); if (kal.knop) kal.knop.hidden = !s; if (!s) return;
+    const s = film ? null : kalStand(); if (kal.knop) kal.knop.hidden = kal.walvis.hidden = !s; if (!s) return;
     const hoofd = c; if (!kalLaag || kalLaag.width !== W || kalLaag.height !== H) kalLaag = maak(W, H); c = kalLaag.getContext('2d'); c.clearRect(0, 0, W, H);
     const a = klok - kal.tik, extraTijd = Math.min(3, Math.max(0, kal.dag - kal.van - 1)) * .3, na = a - SCHEUR - extraTijd, scheurt = kal.soort === 'scheur' && a < 5.6, trekt = scheurt && na < 0, feest = kal.soort === 'scheur' && na >= 0 && na < 2.4, nee = kal.soort === 'nee' && a < 1.6;
     const voet = G + Math.min(24, H - G - 9), kx = kalX() + 22, ky = voet - 27, [lijst, rand, kop, kopLicht, pap] = KP[naam] || KP.winter;
     // De walvis; bij het scheuren trekt hij mee
     const hop = feest ? Math.round(Math.abs(Math.sin(na * 5.5)) * 7 * (1 - na / 2.4)) : s.nieuw && t % 4 < .5 ? Math.round(Math.sin(t % 4 / .5 * Math.PI) * 3) : 0, schud = nee && a < .9 ? Math.round(Math.sin(a * 22) * 1.5) : trekt ? -Math.floor(a * 9) % 2 : 0;
-    const wx = kalX() + schud, wy = voet - 15 - hop, dicht = feest || trekt || (t + 1) % 3.1 > 2.92, [achter, voor] = PAK[naam] || [];
+    const wx = kalX() + schud, wy = voet - 15 - hop, dicht = feest || trekt || klok - kal.spuit < 2.9 || (t + 1) % 3.1 > 2.92, [achter, voor, kop2] = PAK[naam] || [];
+    const b = klok - kal.spuit, spuit = b < 2.9, straal = !spuit ? 0 : Math.round((b < .4 ? Math.sin(b / .4 * Math.PI / 2) : b < 2.3 ? 1 : Math.max(0, 1 - ((b - 2.3) / .35) ** 2)) * 15 + (b > .4 && b < 2.3 ? Math.sin(b * 9) * 1.4 : 0));
     r(wx + 3, voet - 1, 14, 1, 'rgba(0,0,0,.2)'); c.save(); c.translate(wx, wy); achter?.(t); sprite(WALVIS, dicht ? { ...WP, k: WP.l } : WP, 0, 0); voor?.(t);
-    if (dicht && naam !== 'zomer') for (const x of [5, 12]) if (feest) { r(x, 6, 1, 1, WP.k); r(x + 1, 5, 1, 1, WP.k); r(x + 2, 6, 1, 1, WP.k); } else r(x, 6, 3, 1, WP.k);
-    c.restore();
+    if (dicht && naam !== 'zomer') for (const x of [5, 12]) if (feest || spuit) { r(x, 6, 1, 1, WP.k); r(x + 1, 5, 1, 1, WP.k); r(x + 2, 6, 1, 1, WP.k); } else r(x, 6, 3, 1, WP.k);
+    c.restore(); if (straal > 0) { kalStraal(wx + 10, wy + 1, straal, b); if (straal > 5) hart(wx + 7, wy - straal - 5, '#ff4d6d'); }
+    if (kop2) { c.save(); c.translate(wx, wy - (straal > 0 ? straal + Math.min(14, straal) : 0)); kop2(t); c.restore(); }
     // Lijst op pootjes, met de vaste kop waar de blaadjes aan hangen
     r(kx - 1, voet - 1, 28, 1, 'rgba(0,0,0,.2)'); r(kx + 2, ky + 23, 2, 4, rand); r(kx + 20, ky + 23, 2, 4, rand); r(kx - 2, ky - 2, 28, 26, rand); r(kx - 1, ky - 1, 26, 24, lijst);
     c.drawImage(kalBlad(kal.dag, naam), kx, ky + 4); r(kx, ky, 24, 4, kop); for (let x = 1; x < 24; x += 4) r(kx + x, ky + 1 + (x >> 2) % 2, 2, 1, kopLicht); r(kx, ky + 4, 24, 1, 'rgba(40,20,50,.2)');
@@ -565,7 +576,7 @@ const Wereld = (() => {
     if (s.nieuw) { const o = Math.floor(t * 2) % 2; ballon(kx + 8, ky - 18 - o, 9, 12); r(kx + 11, ky - 7 - o, 3, 1, rand); r(kx + 11, ky - 16 - o, 3, 5, kop); r(kx + 11, ky - 10 - o, 3, 2, kop); }
     if (nee) { const x = kx - 16; ballon(x, ky - 19, 43, 13); r(x + 6, ky - 6, 3, 1, rand); schrijf('Morgen', x + 21, ky - 19, KP[naam]?.[5] || '#2a1230'); }
     c = hoofd; c.drawImage(kalLaag, 0, 0);
-    if (kal.knop) { const zin = s.nieuw ? 'Scheur het blaadje van vandaag af' : `${kal.dag} dagen samen`; if (kal.knop.getAttribute('aria-label') !== zin) kal.knop.setAttribute('aria-label', zin); kal.knop.style.width = 50 * S + 'px'; kal.knop.style.height = 36 * S + 'px'; kal.knop.style.transform = `translate(${(kalX() - 1) * S}px, ${(ky - 7) * S}px)`; }
+    if (kal.knop) { const zin = s.nieuw ? 'Scheur het blaadje van vandaag af' : `${kal.dag} dagen samen`; if (kal.knop.getAttribute('aria-label') !== zin) kal.knop.setAttribute('aria-label', zin); const zet = (el, x, y, b, h) => { el.style.width = b * S + 'px'; el.style.height = h * S + 'px'; el.style.transform = `translate(${x * S}px, ${y * S}px)`; }; zet(kal.knop, kx - 2, ky - 7, 28, 36); zet(kal.walvis, kalX() - 3, voet - 25, 23, 27); }
   }
 
   /* ---------- Alles samen ---------- */
@@ -629,7 +640,7 @@ const Wereld = (() => {
   function start() {
     doek = document.getElementById('wereld'); knop = document.getElementById('beer');
     knop.addEventListener('click', aai);
-    kal.knop = document.getElementById('kalender'); kal.knop?.addEventListener('click', kalTik);
+    kal.knop = document.getElementById('kalender'); kal.knop?.addEventListener('click', kalTik); kal.walvis = document.getElementById('walvis'); kal.walvis?.addEventListener('click', kalSpuit);
     beer.x = Math.round(innerWidth / 4 * .3); klok = 7;
     maat(); addEventListener('resize', maat);
     if (rustig) setInterval(() => teken(0), 60000); else requestAnimationFrame(lus);
