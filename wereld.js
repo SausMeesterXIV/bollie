@@ -552,8 +552,8 @@ const Wereld = (() => {
     const hoofd = c; if (!kalLaag || kalLaag.width !== W || kalLaag.height !== H) kalLaag = maak(W, H); c = kalLaag.getContext('2d'); c.clearRect(0, 0, W, H);
     const a = klok - kal.tik, extraTijd = Math.min(3, Math.max(0, kal.dag - kal.van - 1)) * .3, na = a - SCHEUR - extraTijd, scheurt = kal.soort === 'scheur' && a < 5.6, trekt = scheurt && na < 0, feest = kal.soort === 'scheur' && na >= 0 && na < 2.4, nee = kal.soort === 'nee' && a < 1.6;
     const voet = G + Math.min(24, H - G - 9), kx = kalX() + 22, ky = voet - 27, [lijst, rand, kop, kopLicht, pap] = KP[naam] || KP.winter;
-    // De walvis; bij het scheuren trekt hij mee
-    const hop = feest ? Math.round(Math.abs(Math.sin(na * 5.5)) * 7 * (1 - na / 2.4)) : s.nieuw && t % 4 < .5 ? Math.round(Math.sin(t % 4 / .5 * Math.PI) * 3) : 0, schud = nee && a < .9 ? Math.round(Math.sin(a * 22) * 1.5) : trekt ? -Math.floor(a * 9) % 2 : 0;
+    // De walvis; hij schudt alleen als er vandaag niets meer te scheuren valt
+    const hop = feest ? Math.round(Math.abs(Math.sin(na * 5.5)) * 7 * (1 - na / 2.4)) : s.nieuw && t % 4 < .5 ? Math.round(Math.sin(t % 4 / .5 * Math.PI) * 3) : 0, schud = nee && a < .9 ? Math.round(Math.sin(a * 22) * 1.5) : 0;
     const wx = kalX() + schud, wy = voet - 15 - hop, dicht = feest || trekt || klok - kal.spuit < 2.9 || (t + 1) % 3.1 > 2.92, [achter, voor, kop2] = PAK[naam] || [];
     const b = klok - kal.spuit, spuit = b < 2.9, straal = !spuit ? 0 : Math.round((b < .4 ? Math.sin(b / .4 * Math.PI / 2) : b < 2.3 ? 1 : Math.max(0, 1 - ((b - 2.3) / .35) ** 2)) * 15 + (b > .4 && b < 2.3 ? Math.sin(b * 9) * 1.4 : 0));
     r(wx + 3, voet - 1, 14, 1, 'rgba(0,0,0,.2)'); c.save(); c.translate(wx, wy); achter?.(t); sprite(WALVIS, dicht ? { ...WP, k: WP.l } : WP, 0, 0); voor?.(t);
@@ -574,7 +574,6 @@ const Wereld = (() => {
     if (donker > 0) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = `rgba(14,16,62,${donker * .3})`; c.fillRect(0, 0, W, H); c.globalCompositeOperation = 'source-over'; }
     const ballon = (x, y, b, hh) => { r(x + 1, y, b - 2, hh, rand); r(x, y + 1, b, hh - 2, rand); r(x + 1, y + 1, b - 2, hh - 2, pap); };
     if (s.nieuw) { const o = Math.floor(t * 2) % 2; ballon(kx + 8, ky - 18 - o, 9, 12); r(kx + 11, ky - 7 - o, 3, 1, rand); r(kx + 11, ky - 16 - o, 3, 5, kop); r(kx + 11, ky - 10 - o, 3, 2, kop); }
-    if (nee) { const x = kx - 16; ballon(x, ky - 19, 43, 13); r(x + 6, ky - 6, 3, 1, rand); schrijf('Morgen', x + 21, ky - 19, KP[naam]?.[5] || '#2a1230'); }
     c = hoofd; c.drawImage(kalLaag, 0, 0);
     if (kal.knop) { const zin = s.nieuw ? 'Scheur het blaadje van vandaag af' : `${kal.dag} dagen samen`; if (kal.knop.getAttribute('aria-label') !== zin) kal.knop.setAttribute('aria-label', zin); const zet = (el, x, y, b, h) => { el.style.width = b * S + 'px'; el.style.height = h * S + 'px'; el.style.transform = `translate(${x * S}px, ${y * S}px)`; }; zet(kal.knop, kx - 2, ky - 7, 28, 36); zet(kal.walvis, kalX() - 3, voet - 25, 23, 27); }
   }
