@@ -482,7 +482,6 @@ const Wereld = (() => {
   function kalTik() {
     const s = kalStand(); if (!s) return; kal.tik = klok;
     if (s.nieuw) { kal.soort = 'scheur'; kal.van = kal.dag; kal.dag = s.n; kal.winkel.schrijf(s.n); } else kal.soort = 'nee';
-    if (kal.knop) kal.knop.setAttribute('aria-label', `${kal.dag} dagen samen`);
     if (rustig) { kal.tik = klok - 9; teken(0); }
   }
   // Per thema: lijst, lijst donker, kop, kop licht, papier, inkt, tweede inkt, motiefje (5x5) met zijn kleuren
@@ -509,42 +508,21 @@ const Wereld = (() => {
     r(0, 17, 24, 1, 'rgba(60,40,70,.18)'); r(23, 0, 1, 18, 'rgba(60,40,70,.1)'); for (let x = 0; x < 24; x++) if (rnd(x + dag * 3) < .5) c.clearRect(x, 0, 1, rnd(x + 77) < .3 ? 2 : 1);
     c = vorig; bladen.set(s, uit); return uit;
   }
-  // Blaadje in kolommen tekenen: zo kan het scheef hangen, doorbuigen en plat vallen
-  function kalGolf(b, x, y, dy, hoogte = 1) { for (let i = 0; i < 24; i++) c.drawImage(b, i, 0, 1, 18, Math.round(x) + i, Math.round(y + dy(i)), 1, Math.max(2, Math.round(18 * hoogte))); }
-  const SCHEUR = .75, VAL = 1.5;
-  // Eén helft van een middendoor gescheurd blaadje, rij per rij, met een rafelige rand
-  function kalHelft(b, kant, x, y, dx, hoogte = 1) {
-    for (let k = 0, vorig = -1; k < 18; k++) { const yy = Math.round(y + k * hoogte); if (yy === vorig) continue; vorig = yy; const m = 12 + Math.floor(rnd(k + 7) * 4) - 2; if (kant < 0) c.drawImage(b, 0, k, m, 1, Math.round(x + dx(k)), yy, m, 1); else c.drawImage(b, m, k, 24 - m, 1, Math.round(x + dx(k)) + m, yy, 24 - m, 1); }
-  }
-  const PROP = ['..www..', '.wwgww.', 'wgwwwgw', 'wwwgwww', 'wwgwwgg', '.wwwgg.', '..ggg..'], VLIEGER = ['.........gg', '......ggwwg', '...ggwwwwgg', 'ggwwwwwddd.', '..ddddddd..', '....ddd....'];
+  // Blaadje in kolommen tekenen: zo kan het scheef hangen
+  function kalGolf(b, x, y, dy) { for (let i = 0; i < 24; i++) c.drawImage(b, i, 0, 1, 18, Math.round(x) + i, Math.round(y + dy(i)), 1, 18); }
+  const SCHEUR = .75;
+  const PROP = ['..www..', '.wwgww.', 'wgwwwgw', 'wwwgwww', 'wwgwwgg', '.wwwgg.', '..ggg..'];
   // Klein plaatje draaien zonder dat de pixels vaag worden
   function kalDraai(rijen, kl, x, y, hoek) { const h = rijen.length, b = rijen[0].length, co = Math.cos(hoek), si = Math.sin(hoek); for (let j = -7; j <= 7; j++) for (let i = -7; i <= 7; i++) { const k = kl[rijen[Math.round(-i * si + j * co + (h - 1) / 2)]?.[Math.round(i * co + j * si + (b - 1) / 2)]]; if (k) r(Math.round(x) + i, Math.round(y) + j, 1, 1, k); } }
-  // Vier manieren van scheuren, elke dag een andere: dwarrelen, middendoor, propje, vliegtuigje
-  function kalScheur(b, x, y, grond, a, i, wijze, pap) {
+  // Het blaadje scheurt los, wordt een propje, stuitert op het hoofd van de walvis en rolt weg
+  function kalScheur(b, x, y, grond, a, i, pap) {
     if (a <= 0) return void c.drawImage(b, x, y);
-    const kl = { w: pap, g: '#b9b0c4', d: '#8f86a3' }, na = a - SCHEUR, weg = (t, f) => { const al = t < 0 ? 1 : 1 - t / .5; if (al > 0) { c.save(); c.globalAlpha = al; f(); c.restore(); } };
-    if (wijze === 1) {
-      const p = Math.min(1, a / SCHEUR), q = Math.min(1, Math.max(0, na / 1.2)), plat = Math.max(0, (q - .75) / .25);
-      return weg(na - 2.2, () => { for (const kant of [-1, 1]) kalHelft(b, kant, x + kant * (q * (kant < 0 ? 12 : 3) + Math.sin(q * 7) * 2 * (1 - plat)), y + (grond - 5 + i - y) * q * q, k => kant * Math.max(0, p * 18 - k) * .32 * (1 - plat * .6), 1 - plat * .75); });
-    }
-    if (wijze > 1 && na >= 0) {
-      const vouw = na / .4;
-      if (vouw < 1) { const br = Math.round(24 - vouw * 15), hh = Math.round(18 - vouw * 11), ril = Math.floor(na * 14) % 2; c.drawImage(b, 0, 0, 24, 18, x + Math.round((24 - br) / 2) - ril, y + 6 + Math.round((18 - hh) / 2), br, hh); r(x + 9 + ril, y + 13, 7, 1, kl.g); r(x + 11 - ril, y + 16, 5, 1, kl.d); return; }
-      let t = na - .4;
-      if (wijze === 2) { // stuitert op het hoofd van de walvis en rolt dan weg
-        const punten = [[x + 12, y + 14, 0, 0], [x - 12, grond - 24, .5, 12], [x - 29 - i * 3, grond - 4, .55, 10], [x - 34 - i * 3, grond - 4, .3, 5], [x - 37 - i * 3, grond - 4, .25, 2]];
-        for (let n = 1; n < punten.length; n++) { const [px, py, d, hoog] = punten[n], [vx, vy] = punten[n - 1]; if (t < d) { const u = t / d; return kalDraai(PROP, kl, vx + (px - vx) * u, vy + (py - vy) * u - Math.sin(u * Math.PI) * hoog, -Math.floor((na + n) * 5) * Math.PI / 4); } t -= d; }
-        return weg(t - .7, () => kalDraai(PROP, kl, punten[4][0], punten[4][1], 0));
-      }
-      const x1 = x - 18, y1 = y - 2; // vliegtuigje: aanloop, looping, weg
-      if (t < .45) { const u = t / .45; return kalDraai(VLIEGER, kl, x + 12 + (x1 - x - 12) * u, y + 14 + (y1 - y - 14) * u, .35 * (1 - u)); }
-      t -= .45; if (t < .95) { const h = t / .95 * Math.PI * 2; return kalDraai(VLIEGER, kl, x1 - 12 * Math.sin(h), y1 - 12 + 12 * Math.cos(h), h); }
-      t -= .95; return weg(t - 1.1, () => kalDraai(VLIEGER, kl, x1 - t * 48, y1 - t * 9 + Math.sin(t * 5) * 2, .2));
-    }
     if (a < SCHEUR) { const p = a / SCHEUR, los = 24 * (1 - p * p * (3 - 2 * p)); return kalGolf(b, x, y, k => (k > los ? (k - los) * (.18 + p * .4) : 0)); } // de scheur loopt van rechts naar links
-    const q = Math.min(1, (a - SCHEUR) / VAL), z = Math.sin(q * 8), plat = Math.max(0, (q - .72) / .28), eind = grond - 5 + i * 2;
-    const alfa = a > SCHEUR + VAL + 1 ? Math.max(0, 1 - (a - SCHEUR - VAL - 1) / .6) : 1; if (!alfa) return;
-    c.save(); c.globalAlpha = alfa; kalGolf(b, x - 12 * q - z * 8 * (1 - plat) - i * 5, y + (eind - y) * q * (.55 + q * .45), k => (k - 12) * .6 * Math.cos(q * 8) * (1 - plat) + 9 * (1 - q) + Math.sin(k * .3 + a * 9) * (1 - plat), 1 - plat * .72); c.restore();
+    const kl = { w: pap, g: '#b9b0c4', d: '#8f86a3' }, na = a - SCHEUR, vouw = na / .4;
+    if (vouw < 1) { const br = Math.round(24 - vouw * 15), hh = Math.round(18 - vouw * 11), ril = Math.floor(na * 14) % 2; c.drawImage(b, 0, 0, 24, 18, x + Math.round((24 - br) / 2) - ril, y + 6 + Math.round((18 - hh) / 2), br, hh); r(x + 9 + ril, y + 13, 7, 1, kl.g); r(x + 11 - ril, y + 16, 5, 1, kl.d); return; }
+    const punten = [[x + 12, y + 14, 0, 0], [x - 12, grond - 24, .5, 12], [x - 29 - i * 3, grond - 4, .55, 10], [x - 34 - i * 3, grond - 4, .3, 5], [x - 37 - i * 3, grond - 4, .25, 2]]; let t = na - .4;
+    for (let n = 1; n < punten.length; n++) { const [px, py, d, hoog] = punten[n], [vx, vy] = punten[n - 1]; if (t < d) { const u = t / d; return kalDraai(PROP, kl, vx + (px - vx) * u, vy + (py - vy) * u - Math.sin(u * Math.PI) * hoog, -Math.floor((na + n) * 5) * Math.PI / 4); } t -= d; }
+    const alfa = t < .7 ? 1 : 1 - (t - .7) / .5; if (alfa > 0) { c.save(); c.globalAlpha = alfa; kalDraai(PROP, kl, punten[4][0], punten[4][1], 0); c.restore(); }
   }
   // Versiering op de lijst zelf, per thema
   function kalVersier(naam, x, y, t) {
@@ -577,8 +555,8 @@ const Wereld = (() => {
     if (!s.nieuw) for (let x = 0; x < 24; x++) if (rnd(x + kal.dag * 5) < .4) r(kx + x, ky + 4, 1, rnd(x + 31) < .35 ? 2 : 1, pap); // rafels van het vorige blaadje
     if (s.nieuw) { const o = Math.floor(t * 3) % 2; r(kx + 20, ky + 20 - o, 4, 2 + o, lijst); r(kx + 20, ky + 18 - o, 3, 2, '#fff'); r(kx + 20, ky + 20 - o, 2, 1, '#fff'); }
     kalVersier(naam, kx, ky, t);
-    const wijze = (kal.dag + 3) % 4; if (scheurt) for (let n = Math.min(4, kal.dag - kal.van), i = n - 1; i >= 0; i--) kalScheur(kalBlad(kal.van + i, naam), kx, ky + 4, voet + 4, a - i * .3, i, wijze, pap);
-    if (trekt || scheurt && na < .3) for (let i = 0; i < 6; i++) { const p = (a * 1.6 + i / 6) % 1, x = wijze === 1 ? kx + 12 : kx + 24 * (1 - Math.min(1, a / SCHEUR)); r(x + (rnd(i) - .3) * 10, ky + 5 + p * 12, 1, 1, pap); } // papiersnippers
+    if (scheurt) for (let n = Math.min(4, kal.dag - kal.van), i = n - 1; i >= 0; i--) kalScheur(kalBlad(kal.van + i, naam), kx, ky + 4, voet + 4, a - i * .3, i, pap);
+    if (trekt || scheurt && na < .3) for (let i = 0; i < 6; i++) { const p = (a * 1.6 + i / 6) % 1, x = kx + 24 * (1 - Math.min(1, a / SCHEUR)); r(x + (rnd(i) - .3) * 10, ky + 5 + p * 12, 1, 1, pap); } // papiersnippers
     if (feest) for (let i = 0; i < 5; i++) { const p = na / 1.8 - i * .1; if (p > 0 && p < 1) hart(wx + 8 + Math.sin(p * 5 + i * 2) * 8, wy - 12 - p * 24, i % 2 ? '#ff9fb5' : '#ff4d6d'); }
     if (feest && (kal.dag % 100 === 0 || naam === 'jubileum')) for (let i = 0; i < 40; i++) { const p = na / 2.4, h = rnd(i) * Math.PI * 2, d = Math.sqrt(p) * (18 + rnd(i + 50) * 34); if (p < .9) r(kx + 10 + Math.cos(h) * d, ky + 6 - Math.abs(Math.sin(h)) * d + p * p * 34, i % 2 ? 2 : 1, i % 2 ? 1 : 2, ['#ff5f8f', '#ffd23f', '#6bc8ff', '#8ae08a'][i % 4]); }
     // Mee donker worden met de avond
@@ -587,7 +565,7 @@ const Wereld = (() => {
     if (s.nieuw) { const o = Math.floor(t * 2) % 2; ballon(kx + 8, ky - 18 - o, 9, 12); r(kx + 11, ky - 7 - o, 3, 1, rand); r(kx + 11, ky - 16 - o, 3, 5, kop); r(kx + 11, ky - 10 - o, 3, 2, kop); }
     if (nee) { const x = kx - 16; ballon(x, ky - 19, 43, 13); r(x + 6, ky - 6, 3, 1, rand); schrijf('Morgen', x + 21, ky - 19, KP[naam]?.[5] || '#2a1230'); }
     c = hoofd; c.drawImage(kalLaag, 0, 0);
-    if (kal.knop) { kal.knop.style.width = 50 * S + 'px'; kal.knop.style.height = 36 * S + 'px'; kal.knop.style.transform = `translate(${(kalX() - 1) * S}px, ${(ky - 7) * S}px)`; }
+    if (kal.knop) { const zin = s.nieuw ? 'Scheur het blaadje van vandaag af' : `${kal.dag} dagen samen`; if (kal.knop.getAttribute('aria-label') !== zin) kal.knop.setAttribute('aria-label', zin); kal.knop.style.width = 50 * S + 'px'; kal.knop.style.height = 36 * S + 'px'; kal.knop.style.transform = `translate(${(kalX() - 1) * S}px, ${(ky - 7) * S}px)`; }
   }
 
   /* ---------- Alles samen ---------- */
