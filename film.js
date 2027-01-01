@@ -5,7 +5,8 @@ const Film = (() => {
     nieuwjaar: [23, 23.5], winter: [8, 12], valentijn: [17, 20.2], lente: [7.5, 12], pasen: [10, 14], zomer: [16, 20.4], herfst: [15, 19.5], verjaardag: [12, 16], halloween: [22, 23], jubileum: [18.6, 20.6], sinterklaas: [21, 22], kerst: [17.5, 21],
     st_start: [12, 12.5], st_stapel: [12, 12.5], st_pauze: [12, 12.5], st_berg: [14, 17], st_feest: [21, 22],
     rs_druk: [10, 11], rs_koffer: [9, 10], rs_regen: [13, 14], rs_nat: [13, 14], rs_zee: [11, 14], rs_koe: [10, 13], rs_berg: [22, 23], rs_deur: [19.5, 20.5], rs_samen: [20.5, 21.5], rs_kus: [21.5, 22], rs_heli: [21, 21.5],
-    gm_zon: [12, 12], gm_film: [12, 12], gm_tv: [12, 12], gm_slaap: [12, 12], gm_duif: [11, 13], gm_kalender: [12, 12], gm_ballon: [12, 12], gm_brief: [12, 12]
+    gm_zon: [12, 12], gm_film: [12, 12], gm_tv: [12, 12], gm_slaap: [12, 12], gm_duif: [11, 13], gm_kalender: [12, 12], gm_ballon: [12, 12], gm_brief: [12, 12],
+    sip_feest: [12, 12], sip_werk: [12, 12], sip_ruimte: [12, 12], sip_doek: [12, 12], sip_lek: [12, 12], sip_pijl: [12, 12], sip_rechter: [12, 12], sip_slot: [12, 12]
   };
   const KLOK = { nieuwjaar: 7, sinterklaas: 3, kerst: 21, zomer: 9 }; // begin van de animatie, zodat slee en boot in beeld komen
 
@@ -35,6 +36,9 @@ const Film = (() => {
   // Zelfde muziek als de studeerfilm: helemaal, dan nog eens, met hetzelfde slot. Bij "Einde" (-1) is het stil.
   const STUDEERMATEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, -1, 10, 11, 12, 13];
   STIJL.morgen = { loop: STUDEERMATEN.map(m => STIJL.studeren.loop[Math.max(0, m)]), sfeer: m => STUDEERMATEN[m] < 0 ? 'stil' : STIJL.studeren.sfeer(STUDEERMATEN[m]), tel: STUDEERMATEN, montage: [], slot: 'gm_ballon' };
+  // Vijfde film: dezelfde studeermuziek, op de lengte van deze film
+  const SIPMATEN = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 4, 5, 6, 7, 8, 9, 10, 11, 12, 9, 10, 11, 12, 9, 10, 11, 12, 13];
+  STIJL.sip = { loop: SIPMATEN.map(m => STIJL.studeren.loop[m]), sfeer: m => STIJL.studeren.sfeer(SIPMATEN[m]), tel: SIPMATEN, montage: [], slot: 'sip_slot' };
   const MELODIE = [[2, , 3, 2, 1, , 2, ,], [3, , 2, 1, 0, , 1, 2], [0, 1, 2, 3, , 3, 2, ,], [4, , 3, , 2, , , ,]];
   function partituur(stijl = 'jaar') {
     const S = STIJL[stijl] || STIJL.jaar, e = [], zet = (t, soort, n, d, v) => e.push({ t, soort, n, d, v });
@@ -54,6 +58,24 @@ const Film = (() => {
         if (s === 'spook' && i % 4 === 0) zet(T(i), 'kick', 0, .2, .6);
       }
     });
+    if (stijl === 'sip') {
+      const VAN = [1, 4, 7, 11, 14, 17, 21, 26], op = (scene, f) => MAAT * (VAN[scene] + f * (scene === 7 ? 6 : VAN[scene + 1] - VAN[scene])), plof = (t, v = .8) => { zet(t, 'kick', 0, .25, v); zet(t, 'ruis', 0, .15, v * .5); };
+      plof(op(0, .625), 1); for (let i = 0; i < 10; i++) zet(op(0, .67) + i * .07, 'klok', i % 2 ? 88 : 84, .12, .3);
+      for (let i = 0; i < 6; i++) zet(op(1, .375) + i * .1, 'ruis', 0, .05, .25); plof(op(1, .5), .8);
+      [84, 81, 77, 72, 69, 65].forEach((n, i) => zet(op(2, .47) + i * .16, 'klok', n, .5, .4));
+      for (const k of [.57, .64, .71]) { zet(op(3, k), 'ruis', 0, .22, .35); zet(op(3, k) + .1, 'klok', 91, .15, .25); }
+      zet(op(3, .845), 'lead', 46, .55, .8); zet(op(3, .91), 'lead', 43, .4, .8);
+      for (let i = 0; i < 6; i++) zet(op(4, .04) + i * .3, 'klok', i % 2 ? 76 : 81, .3, .3);
+      zet(op(4, .61), 'ruis', 0, .7, .4);
+for (let i = 0; i < 18; i++) zet(op(5, .1 + i * .025), 'hihat', 0, .05, .12 + i * .012);
+      zet(op(5, .6), 'ruis', 0, .9, .45); zet(op(5, .8), 'ruis', 0, .5, .35); zet(op(5, .85), 'klok', 64, .5, .5); zet(op(5, .85) + .2, 'klok', 60, .7, .5);
+      for (const i of [0, 1, 2]) zet(op(6, .42 + i * .0233), 'klok', i < 2 ? 76 : 88, .2, .5);
+      for (let i = 0; i < 6; i++) zet(op(6, .527) + i * .1, 'lead', 38 - i % 2, .14, .7);
+      plof(op(6, .625), .9); [67, 72, 76, 79].forEach(n => zet(op(6, .63), 'klok', n, 1.5, .4));
+      for (let i = 0; i < 11; i++) zet(op(6, .76) + i * .155, 'lead', i % 2 ? 73 : 76, .15, .4); zet(op(6, .905), 'klok', 60, .8, .6);
+      for (const k of [.19, .222, .254]) plof(op(6, k), .9);
+      zet(op(7, .05), 'ruis', 0, 1.3, .2); [.14, .21, .265, .32].forEach((f, n) => { plof(op(7, f), 1); [72, 76, 79].forEach((k, i) => zet(op(7, f) + .08 + i * .07, 'klok', k + n * 4, .8, .5)); });
+    }
     if (stijl === 'reis') {
       const flits = MAAT * (11 + 3 * .52); zet(flits, 'ruis', 0, .3, 1); zet(flits + .12, 'hihat', 0, .08, .5); // klik van de flitspaal
       zet(MAAT * (30 + 3 * .36), 'ruis', 0, .4, .35); // walvis spuit
@@ -99,7 +121,7 @@ const Film = (() => {
     // De beer alleen, klikbaar voor een kus
     if (f.kus) erbij(MAAT * 2, { thema: 'lente', groot: f.kus[0], zin: f.kus[1], soort: 'iris', alleen: true, uur: [18.7, 20.2] });
     S.montage.forEach(thema => erbij(MAAT / 6, { thema, snel: true }));
-    erbij(MAAT * 2, { thema: S.slot, groot: f.slot[0], zin: f.slot[1], soort: 'iris', slot: 1 });
+    erbij(MAAT * (f.slot[4] || 2), { thema: S.slot, groot: f.slot[0], zin: f.slot[1], soort: 'iris', slot: 1 });
     erbij(MAAT * 2, { thema: S.slot, groot: f.slot[2], zin: f.slot[3], soort: 'iris', slot: 2 });
     if (f.na) erbij(MAAT * 3, { klein: f.na[0], groot: f.na[1], thema: f.na[2], soort: 'iris', na: true }); // toemaatje na het slot
     if (f.einde) erbij(MAAT, { groot: f.einde });
@@ -163,7 +185,7 @@ const Film = (() => {
         const u = 1 - rest / 1.3;
         dicht = u <= .55 ? 1 - .64 * zacht(u / .55) : u <= .78 ? .36 : Math.max(0, .36 * (1 - (u - .78) / .22));
       }
-      return { brief: f.brief, thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? s.d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen, hand };
+      return { brief: f.brief, thema: s.thema, f: deel, uur: u1 + (u2 - u1) * f2, klok: (KLOK[s.thema] ?? 5) + (s.slot === 2 ? l[l.indexOf(s) - 1].d : 0) + p, zicht: Math.min(open, dicht), soort: s.soort, hop: !!s.slot || !!s.alleen, alleen: s.alleen, hand };
     });
     return { stop, naar: x => { sprong += x - t; t = x; volgende = noten.findIndex(n => n.t >= x); if (volgende < 0) volgende = noten.length; }, totaal };
   }
